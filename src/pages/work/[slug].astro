@@ -11,7 +11,7 @@ import AsciiDivider from '../../components/AsciiDivider.astro';
 import AsciiButton from '../../components/AsciiButton.astro';
 import Media from '../../components/Media.astro';
 import AsciiMediaScript from '../../components/AsciiMediaScript.astro';
-import { getSite, isReal, teamLabel } from '../../lib/data';
+import { getSite, isReal, storeLabel, teamLabel } from '../../lib/data';
 import { video } from '../../lib/media';
 
 export const getStaticPaths = (async () => {
@@ -47,8 +47,10 @@ const meta = [
         {meta.map(([k, v]) => <div><dt class="upper">{k}</dt><dd>{v}</dd></div>)}
       </dl>
       <div class="cs__links">
-        <AsciiButton label="Play" href={isReal(item.links.play) ? item.links.play : undefined} external />
-        <AsciiButton label="Video" href={isReal(item.links.video) ? item.links.video : undefined} external />
+        {isReal(item.links.play) && <AsciiButton label="Play" href={item.links.play} external />}
+        {isReal(item.links.store) && <AsciiButton label={storeLabel(item.links.store)} href={item.links.store} external />}
+        {isReal(item.links.breakdown) && <AsciiButton label="Breakdown ↗" href={item.links.breakdown} external />}
+        {isReal(item.links.video) && <AsciiButton label="Video" href={item.links.video} external />}
       </div>
     </header>
 

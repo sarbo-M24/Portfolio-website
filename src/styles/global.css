@@ -172,6 +172,26 @@ button [aria-hidden='true'] {
   cursor: inherit;
 }
 
+/* ── CRT ─────────────────────────────────────────────────────────────────
+   Scanlines: a fixed overlay tiled from a 1×4 PNG (one --ink line per 4px).
+   Static, click-through, hidden for users who ask for more contrast and in print.
+   Fisheye: .crt-bulge applies the #crt-bulge SVG displacement filter (Base.astro)
+   to "screen" panels only, so body text is never resampled. */
+.crt-lines {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: url('/fx/scanlines.png') repeat 0 0 / 1px 4px;
+  opacity: 0.14;
+}
+@media (prefers-contrast: more), print {
+  .crt-lines { display: none; }
+}
+.crt-bulge {
+  filter: url(#crt-bulge);
+}
+
 /* ── Motion ──────────────────────────────────────────────────────────────
    Low-key and stepped (pixel-y), transform + opacity only.
    Scroll reveals use CSS scroll-driven animations: zero JS. Browsers without

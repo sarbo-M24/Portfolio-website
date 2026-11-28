@@ -4,7 +4,11 @@
   "date": "Jan 2026",
   "game": "Spicy Vendor",
   "summary": "24-hr UI resource-mgmt game",
-  "role": "TODO",
-  "team": "TODO",
-  "links": { "play": "TODO", "video": "TODO" }
+  "role": "Developer & Designer",
+  "team": 2,
+  "studio": "Eldermonk Interactive",
+  "links": {
+    "play": "https://xxsarboxx.itch.io/spicy-vendor",
+    "article": "https://respawn.outlookindia.com/gaming/gaming-originals/game-jam-jaipur-2026-winners-show-how-devs-think-under-pressure"
+  }
 }

@@ -12,6 +12,8 @@ interface Props {
   [attr: string]: unknown;
 }
 const { href, label, external = false, download = false, class: cls = '', ...rest } = Astro.props;
+// A custom aria-label replaces the visible text, so keep the new-tab hint in it.
+if (external && typeof rest['aria-label'] === 'string') rest['aria-label'] += ' (opens in a new tab)';
 ---
 
 {

@@ -9,7 +9,7 @@
     "dev": "astro dev",
     "predev": "node scripts/media.mjs",
     "build": "astro build",
-    "prebuild": "node scripts/media.mjs --prod && node scripts/brand.mjs && node scripts/cursors.mjs",
+    "prebuild": "node scripts/media.mjs --prod && node scripts/brand.mjs && node scripts/cursors.mjs && node scripts/crt.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "media": "node scripts/media.mjs",
@@ -17,7 +17,8 @@
     "fonts": "node scripts/fonts.mjs",
     "brand": "node scripts/brand.mjs",
     "astro": "astro",
-    "cursors": "node scripts/cursors.mjs"
+    "cursors": "node scripts/cursors.mjs",
+    "crt": "node scripts/crt.mjs"
   },
   "dependencies": {
     "astro": "^7.4.13"

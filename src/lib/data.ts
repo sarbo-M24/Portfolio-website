@@ -8,6 +8,16 @@ export const isReal = <T>(v: T | 'TODO' | undefined): v is T => v !== undefined 
 export const teamLabel = (team: number | 'TODO') =>
   team === TODO ? TODO : team === 1 ? 'SOLO' : team === 2 ? 'DUO' : `TEAM OF ${team}`;
 
+/** Button label for a store URL. */
+export function storeLabel(href: string) {
+  const host = new URL(href).hostname;
+  if (host.includes('steampowered')) return 'Steam';
+  if (host.includes('play.google')) return 'Play Store';
+  if (host.includes('apps.apple')) return 'App Store';
+  if (host.includes('itch.io')) return 'itch.io';
+  return 'Store';
+}
+
 export async function getProfile() {
   const e = await getEntry('profile', 'profile');
   if (!e) throw new Error('src/data/profile.json is missing');

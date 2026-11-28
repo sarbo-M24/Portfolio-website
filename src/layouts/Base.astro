@@ -45,6 +45,14 @@ const ogImage = base ? new URL('/og.png', base).href : '/og.png';
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    <!-- CRT fisheye: a slight barrel bulge, applied only to "screen" panels via .crt-bulge -->
+    <svg class="sr-only" aria-hidden="true" focusable="false">
+      <filter id="crt-bulge" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
+        <feImage href="/fx/barrel.png" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map" />
+        <feDisplacementMap in="SourceGraphic" in2="map" scale="0.04" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
+    <div class="crt-lines" aria-hidden="true"></div>
     <slot name="before" />
     <main id="main">
       <slot />

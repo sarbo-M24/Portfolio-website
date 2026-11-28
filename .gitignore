@@ -28,3 +28,6 @@ public/media/
 src/data/media.generated.json
 # dev-only test media
 media-src/_*
+
+# Windows folder metadata
+desktop.ini

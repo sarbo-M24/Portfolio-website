@@ -82,6 +82,10 @@ const noise = Array.from({ length: 18 }, () =>
     background: var(--bg);
     outline: 1px solid var(--fg);
   }
+  /* CRT fisheye on the screen contents (not the panel, so its 1px border isn't clipped) */
+  .media > * {
+    filter: url(#crt-bulge);
+  }
   .media__live {
     position: absolute;
     inset: 0;

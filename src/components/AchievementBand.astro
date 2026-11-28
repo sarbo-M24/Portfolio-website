@@ -18,10 +18,11 @@ const a = await getAchievement();
         <strong class="upper">{a.game}</strong>: {a.summary}
       </p>
       <div class="band__row">
-        <p>Role: {a.role} · Team: {teamLabel(a.team)}</p>
+        <p>Role: {a.role} · Team: {teamLabel(a.team)}{a.studio && ` (${a.studio})`}</p>
         <div class="band__actions">
-          <AsciiButton label="Play" href={isReal(a.links.play) ? a.links.play : undefined} external />
-          <AsciiButton label="Video" href={isReal(a.links.video) ? a.links.video : undefined} external />
+          {isReal(a.links.play) && <AsciiButton label="Play" href={a.links.play} external aria-label={`Play ${a.game}`} />}
+          {isReal(a.links.article) && <AsciiButton label="Article ↗" href={a.links.article} external aria-label={`Article about ${a.event}`} />}
+          {isReal(a.links.video) && <AsciiButton label="Video" href={a.links.video} external aria-label={`${a.game} video`} />}
         </div>
       </div>
     </AsciiFrame>

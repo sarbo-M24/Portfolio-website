@@ -19,7 +19,7 @@ const { svg, h } = glyphSvg(map.art, 16);
 
 <figure class:list={['map', cls]} aria-hidden="true">
   <AsciiFrame label={`LVL ${String(map.rooms).padStart(2, '0')}`}>
-    <div class="map__art" set:html={svg} />
+    <div class="map__art crt-bulge" set:html={svg} />
     <span class="map__scan" style={`--scan-h:${h + 16}px`} />
   </AsciiFrame>
   <figcaption class="map__cap glyph">PROC-GEN · SEED {seed} · NEW MAP EVERY BUILD</figcaption>

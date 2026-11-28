@@ -34,7 +34,16 @@ const work = defineCollection({
     engine: text,
     platform: text,
     bullets: z.array(text).min(1).max(3),
-    links: z.object({ play: url, video: url }),
+    // Every link is optional: leave it out (or "TODO") and its button doesn't render.
+    //   play      → playable build (itch, web)
+    //   store     → store page; button label comes from the URL (Steam / Play Store / …)
+    //   breakdown → external deck or doc (e.g. Canva)
+    links: z.object({
+      play: url.optional(),
+      store: url.optional(),
+      breakdown: url.optional(),
+      video: url.optional(),
+    }),
     // Filenames inside media-src/. The media pipeline turns `poster` into a dithered
     // image and `loop` into webm + mp4. Leave as "TODO" until the files exist.
     media: z.object({ poster: text, loop: text, alt: text }),
@@ -101,7 +110,8 @@ const achievement = defineCollection({
     summary: text,
     role: text,
     team: count,
-    links: z.object({ play: url, video: url }),
+    studio: text.optional(),
+    links: z.object({ play: url.optional(), video: url.optional(), article: url.optional() }),
   }),
 });
 
