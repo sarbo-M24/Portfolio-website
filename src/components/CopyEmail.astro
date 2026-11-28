@@ -1,0 +1,26 @@
+---
+// Rendered only when an email is set, so pages ship no JS otherwise.
+---
+
+<script>
+  // Progressive enhancement: the mailto link works without JS; this only adds a copy button.
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
+    if (!navigator.clipboard) continue;
+    btn.hidden = false;
+    const label = btn.querySelector('.copy__label')!;
+    const status = btn.parentElement?.querySelector('[data-copy-status]');
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy!);
+        label.textContent = 'Copied';
+        if (status) status.textContent = 'Email copied to clipboard';
+        setTimeout(() => {
+          label.textContent = 'Copy';
+          if (status) status.textContent = '';
+        }, 2000);
+      } catch {
+        label.textContent = 'Copy failed';
+      }
+    });
+  }
+</script>

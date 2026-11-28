@@ -1,0 +1,171 @@
+---
+/**
+ * Case-study template (Phase 6). Pages exist for every work item, but cards only
+ * link here once `hasPage: true` is set in work.json. Until then the page is noindex.
+ */
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import AsciiFrame from '../../components/AsciiFrame.astro';
+import AsciiDivider from '../../components/AsciiDivider.astro';
+import AsciiButton from '../../components/AsciiButton.astro';
+import Media from '../../components/Media.astro';
+import AsciiMediaScript from '../../components/AsciiMediaScript.astro';
+import { getSite, isReal, teamLabel } from '../../lib/data';
+import { video } from '../../lib/media';
+
+export const getStaticPaths = (async () => {
+  const work = await getCollection('work');
+  return work.map((e) => ({ params: { slug: e.data.slug }, props: { item: e.data } }));
+}) satisfies GetStaticPaths;
+
+const { item } = Astro.props;
+const site = await getSite();
+const cs = item.caseStudy;
+const hasVideo = !!video(item.media.loop);
+const meta = [
+  ['Role', item.role],
+  ['Team', teamLabel(item.team)],
+  ['Duration', item.duration],
+  ['Engine', item.engine],
+  ['Platform', item.platform],
+  ['Status', item.status],
+] as const;
+---
+
+<Base title={`${item.title} · ${site.meta.title}`} description={item.hook} noindex={!item.hasPage}>
+  <article class="cs wrap" aria-labelledby="cs-title">
+    <nav class="cs__back" aria-label="Breadcrumb">
+      <AsciiButton label="← Back" href="/#work" />
+    </nav>
+
+    <header class="cs__head">
+      <p class="glyph upper muted">{site.work[item.category].label}</p>
+      <h1 id="cs-title" class="glyph-2x upper">{item.title}</h1>
+      <p>{item.hook}</p>
+      <dl class="cs__meta">
+        {meta.map(([k, v]) => <div><dt class="upper">{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+      <div class="cs__links">
+        <AsciiButton label="Play" href={isReal(item.links.play) ? item.links.play : undefined} external />
+        <AsciiButton label="Video" href={isReal(item.links.video) ? item.links.video : undefined} external />
+      </div>
+    </header>
+
+    <AsciiFrame class="cs__media">
+      <Media poster={item.media.poster} loop={item.media.loop} alt={item.media.alt} eager />
+    </AsciiFrame>
+
+    <section aria-labelledby="s-overview">
+      <h2 id="s-overview" class="upper">Overview</h2>
+      <AsciiDivider />
+      <p>{cs.overview ?? <span class="todo">TODO</span>}</p>
+    </section>
+
+    <section aria-labelledby="s-role">
+      <h2 id="s-role" class="upper">My role</h2>
+      <AsciiDivider />
+      <p>{cs.role ?? <span class="todo">TODO</span>}</p>
+    </section>
+
+    <section aria-labelledby="s-systems">
+      <h2 id="s-systems" class="upper">Systems</h2>
+      <AsciiDivider />
+      {
+        cs.systems?.length ? (
+          cs.systems.map((s) => (
+            <div class="cs__block">
+              <h3 class="upper">{s.name}</h3>
+              <p>{s.body}</p>
+            </div>
+          ))
+        ) : (
+          <p><span class="todo">TODO</span></p>
+        )
+      }
+    </section>
+
+    <section aria-labelledby="s-problems">
+      <h2 id="s-problems" class="upper">Problems &amp; solutions</h2>
+      <AsciiDivider />
+      {
+        cs.problems?.length ? (
+          cs.problems.map((p) => (
+            <dl class="cs__problem">
+              <div><dt class="upper">Problem</dt><dd>{p.problem}</dd></div>
+              <div><dt class="upper">What I did</dt><dd>{p.solution}</dd></div>
+              <div><dt class="upper">Outcome</dt><dd>{p.outcome}</dd></div>
+            </dl>
+          ))
+        ) : (
+          <p><span class="todo">TODO</span></p>
+        )
+      }
+    </section>
+
+    <section aria-labelledby="s-results">
+      <h2 id="s-results" class="upper">Results</h2>
+      <AsciiDivider />
+      {cs.results?.length ? <ul class="cs__list" role="list">{cs.results.map((r) => <li>{r}</li>)}</ul> : <p><span class="todo">TODO</span></p>}
+    </section>
+
+    <section aria-labelledby="s-media">
+      <h2 id="s-media" class="upper">Media</h2>
+      <AsciiDivider />
+      <p><span class="todo">TODO</span></p>
+    </section>
+  </article>
+  {hasVideo && <AsciiMediaScript />}
+</Base>
+
+<style>
+  .cs {
+    display: grid;
+    gap: var(--y2);
+    padding-block: var(--y2) var(--y4);
+    max-width: calc(var(--cw) * 96);
+  }
+  .cs > section {
+    display: grid;
+    gap: var(--y-half);
+  }
+  .cs > section > p,
+  .cs__block p {
+    max-width: var(--measure);
+  }
+  .cs__head {
+    display: grid;
+    gap: var(--y-half);
+  }
+  .cs__meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--cw) * 20), 1fr));
+    gap: var(--y-half) var(--x2);
+    margin-top: var(--y-half);
+  }
+  .cs__meta dt,
+  .cs__problem dt {
+    font-family: var(--font-glyph);
+    font-size: var(--glyph-1x);
+    line-height: var(--lh);
+  }
+  .cs__links {
+    display: flex;
+    gap: var(--x2);
+  }
+  .cs__problem {
+    display: grid;
+    gap: var(--y-half);
+    padding-left: var(--x2);
+    border-left: 1px solid var(--fg);
+  }
+  .cs__list li::before {
+    content: '▸ ' / '';
+  }
+  .todo {
+    font-family: var(--font-glyph);
+    background: var(--fg);
+    color: var(--bg);
+    padding: 0 8px;
+  }
+</style>

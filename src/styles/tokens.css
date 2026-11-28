@@ -1,0 +1,64 @@
+/* Design tokens. Colors are placeholders until the final MonoKill palette is picked.
+   The media pipeline (scripts/media.mjs) reads --ink and --paper from this file
+   to dither images, so keep them as plain hex values. */
+
+@font-face {
+  font-family: 'VGA 8x16';
+  src: url('/fonts/vga-8x16.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jbmono-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+/* Fallback tuned to JetBrains Mono's 0.6em advance so the swap doesn't reflow (CLS). */
+@font-face {
+  font-family: 'Mono Fallback';
+  src: local('Consolas'), local('Menlo'), local('DejaVu Sans Mono'), local('Courier New');
+  size-adjust: 109%;
+  ascent-override: 93%;
+  descent-override: 27%;
+}
+
+:root {
+  /* color: 1-bit, plus one accent */
+  --ink: #1a1a1a;
+  --paper: #e8e4d9;
+  --signal: #ff4d2e;
+
+  /* type */
+  --font-glyph: 'VGA 8x16', 'JetBrains Mono', 'Mono Fallback', monospace;
+  --font-body: 'JetBrains Mono', 'Mono Fallback', ui-monospace, monospace;
+
+  /* The bitmap font is only crisp at multiples of 16px. Never use other sizes for it. */
+  --glyph-1x: 16px;
+  --glyph-2x: 32px;
+  --glyph-3x: 48px;
+
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+
+  /* character grid: one body cell = 0.6em wide × 1.5em tall */
+  --cw: 0.6rem;
+  --lh: 1.5rem;
+
+  /* spacing: horizontal in character widths, vertical in line heights */
+  --x1: var(--cw);
+  --x2: calc(var(--cw) * 2);
+  --x4: calc(var(--cw) * 4);
+  --y-half: calc(var(--lh) * 0.5);
+  --y1: var(--lh);
+  --y2: calc(var(--lh) * 2);
+  --y4: calc(var(--lh) * 4);
+
+  /* Rounded to whole pixels: the bitmap font tiles seamlessly only on integer x positions.
+     A fractional offset makes anti-aliasing seams appear between block glyphs (█). */
+  --gutter: round(down, var(--x2), 1px);
+  --measure: 64ch;
+  --page-max: round(down, calc(var(--cw) * 128), 16px);
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur: 160ms;
+}

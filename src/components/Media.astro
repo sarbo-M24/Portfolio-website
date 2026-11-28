@@ -1,0 +1,141 @@
+---
+/**
+ * Card media slot. Priority: video loop (ASCII canvas → real video on hover/focus/tap),
+ * then dithered poster, then an ASCII "no signal" placeholder.
+ * Fixed 16:9 box so nothing shifts while media loads (CLS).
+ */
+import { image, video } from '../lib/media';
+
+interface Props {
+  poster?: string;
+  loop?: string;
+  alt: string;
+  /** true for media above the fold: eager poster, no lazy loading */
+  eager?: boolean;
+}
+const { poster, loop, alt, eager = false } = Astro.props;
+const vid = video(loop);
+const img = vid ? undefined : image(poster);
+const altText = alt === 'TODO' ? '' : alt;
+
+// Static noise pattern for the empty state, deterministic so builds are stable.
+const ramp = ' .:-=+*#';
+let seed = 7;
+const rand = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+const noise = Array.from({ length: 18 }, () =>
+  Array.from({ length: 96 }, () => ramp[Math.floor(rand() ** 2.2 * ramp.length)]).join(''),
+).join('\n');
+---
+
+<div class="media">
+  {
+    vid ? (
+      <div class="media__live" data-ascii-media tabindex="0" role="group" aria-label={altText ? `Gameplay loop: ${altText}` : 'Gameplay loop'}>
+        <img
+          class="media__poster"
+          src={vid.poster}
+          alt={altText}
+          width={vid.width}
+          height={vid.height}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+        <video
+          class="media__video"
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-hidden="true"
+          poster={vid.poster}
+          width={vid.width}
+          height={vid.height}
+          data-webm={vid.webm}
+          data-mp4={vid.mp4}
+        />
+        <canvas class="media__ascii" aria-hidden="true" />
+      </div>
+    ) : img ? (
+      <img
+        class="media__poster"
+        src={img.src}
+        alt={altText}
+        width={img.width}
+        height={img.height}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+    ) : (
+      <div class="media__empty" aria-hidden="true">
+        <pre class="glyph">{noise}</pre>
+        <span class="media__empty-label glyph">[ NO SIGNAL ]</span>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--bg);
+    outline: 1px solid var(--fg);
+  }
+  .media__live {
+    position: absolute;
+    inset: 0;
+  }
+  .media__live:focus-visible {
+    outline-offset: -4px;
+    background: transparent;
+  }
+  .media__poster,
+  .media__video,
+  .media__ascii {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .media__video {
+    opacity: 0;
+    transition: opacity var(--dur) var(--ease);
+  }
+  .media__ascii {
+    opacity: 0;
+    transition: opacity var(--dur) var(--ease);
+    image-rendering: pixelated;
+  }
+  /* states set by src/scripts/ascii-media.ts */
+  .media__live.is-ascii .media__ascii { opacity: 1; }
+  .media__live.is-real .media__video { opacity: 1; }
+  .media__live.is-real .media__ascii { opacity: 0; }
+
+  .media__empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .media__empty pre {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    white-space: pre;
+    opacity: 0.35;
+  }
+  .media__empty-label {
+    position: relative;
+    animation: jitter 0.9s steps(1, end) 5; /* transform only: contrast never dips */
+    background: var(--fg);
+    color: var(--bg);
+    padding: 0 8px;
+    line-height: 1.5;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .media__empty-label { animation: none; }
+  }
+</style>

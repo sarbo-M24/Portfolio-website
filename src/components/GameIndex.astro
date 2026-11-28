@@ -1,0 +1,281 @@
+---
+/**
+ * Full game list as a directory-listing table. Real table semantics, zero JS.
+ * Mobile: rows become grids (TITLE · YEAR · ENGINE) with a <details> row for the rest.
+ * Explicit ARIA table roles keep semantics when display is changed (Safari/WebKit).
+ */
+import SectionHead from './SectionHead.astro';
+import { getGames, getSite, isReal } from '../lib/data';
+
+const games = await getGames();
+const site = await getSite();
+
+// Engine tally for the ASCII bar chart (unknown engines grouped as "?")
+const tally = new Map<string, number>();
+for (const g of games) {
+  const k = isReal(g.engine) ? g.engine : '?';
+  tally.set(k, (tally.get(k) ?? 0) + 1);
+}
+const engines = [...tally].sort((a, b) => b[1] - a[1]);
+const most = Math.max(...engines.map(([, n]) => n));
+const BAR = 18;
+const years = games.map((g) => g.year).filter((y): y is number => y !== 'TODO');
+const span = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : '';
+---
+
+<section id="index" class="index wrap" aria-labelledby="index-title">
+  <SectionHead num={2} label={site.index.label} id="index-title" />
+  <div class="stats reveal">
+    <p class="stats__total glyph upper">
+      <span class="stats__big glyph-2x">{String(games.length).padStart(2, '0')}</span> games{span && ` · ${span}`}
+    </p>
+    <dl class="stats__bars" aria-label="Games per engine">
+      {
+        engines.map(([name, n]) => {
+          const fill = Math.max(1, Math.round((n / most) * BAR));
+          return (
+            <div>
+              <dt class="glyph upper">{name === '?' ? 'Unknown' : name}</dt>
+              <dd>
+                <span class="stats__bar glyph reveal-x" aria-hidden="true">
+                  {'█'.repeat(fill)}
+                  <span class="stats__track">{'░'.repeat(BAR - fill)}</span>
+                </span>
+                <span class="stats__n glyph">{n}</span>
+              </dd>
+            </div>
+          );
+        })
+      }
+    </dl>
+  </div>
+  <table class="ls" role="table">
+    <caption class="sr-only">All games, newest first. Each linked title opens its itch.io page.</caption>
+    <thead role="rowgroup">
+      <tr role="row">
+        <th role="columnheader" scope="col" class="c-year">Year</th>
+        <th role="columnheader" scope="col" class="c-title">Title</th>
+        <th role="columnheader" scope="col" class="c-engine">Engine</th>
+        <th role="columnheader" scope="col" class="c-team">Team</th>
+        <th role="columnheader" scope="col" class="c-role">Role</th>
+        <th role="columnheader" scope="col" class="c-context">Context</th>
+        <th role="columnheader" scope="col" class="c-more"><span class="sr-only">More</span></th>
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {
+        games.map((g) => {
+          const href = isReal(g.itchUrl) ? g.itchUrl : undefined;
+          return (
+            <tr role="row" class:list={['reveal', { 'has-link': href }]}>
+              <td role="cell" class="c-year">{g.year}</td>
+              <td role="cell" class="c-title">
+                {href ? (
+                  <a href={href} rel="noopener" target="_blank">
+                    {g.title}
+                    <span class="sr-only"> on itch.io (opens in a new tab)</span>
+                  </a>
+                ) : (
+                  g.title
+                )}
+              </td>
+              <td role="cell" class="c-engine">{g.engine}</td>
+              <td role="cell" class="c-team">{g.team}</td>
+              <td role="cell" class="c-role">{g.role}</td>
+              <td role="cell" class="c-context">{g.context}</td>
+              <td role="cell" class="c-more">
+                <details>
+                  <summary>
+                    <span aria-hidden="true">+ </span>details<span class="sr-only">: {g.title}</span>
+                  </summary>
+                  <dl>
+                    <div><dt>Team</dt><dd>{g.team}</dd></div>
+                    <div><dt>Role</dt><dd>{g.role}</dd></div>
+                    <div><dt>Context</dt><dd>{g.context}</dd></div>
+                  </dl>
+                </details>
+              </td>
+            </tr>
+          );
+        })
+      }
+    </tbody>
+  </table>
+</section>
+
+<style>
+  .index {
+    padding-block: var(--y2);
+  }
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--y1) var(--x4);
+    margin-bottom: var(--y1);
+  }
+  .stats__total {
+    line-height: var(--lh);
+  }
+  .stats__big {
+    margin-right: 8px;
+  }
+  .stats__bars {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0 var(--x2);
+  }
+  .stats__bars > div {
+    display: contents;
+  }
+  .stats__bars dt,
+  .stats__bars dd {
+    line-height: var(--lh);
+  }
+  .stats__bars dd {
+    display: flex;
+    gap: var(--x1);
+  }
+  .stats__bar {
+    display: inline-block;
+    white-space: pre;
+    line-height: var(--lh);
+  }
+  .stats__track {
+    opacity: 0.35;
+  }
+  .ls {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: var(--y-half);
+    font-size: var(--fs-body);
+  }
+  th {
+    font-family: var(--font-glyph);
+    font-weight: 400;
+    font-size: var(--glyph-1x);
+    text-transform: uppercase;
+    text-align: left;
+    padding: 0 var(--x2) var(--y-half) 0;
+    white-space: nowrap;
+  }
+  td {
+    padding: 0 var(--x2) 0 0;
+    vertical-align: top;
+  }
+  th:last-child,
+  td:last-child {
+    padding-right: 0;
+  }
+  .c-year,
+  .c-team {
+    white-space: nowrap;
+  }
+  .c-more {
+    display: none;
+  }
+
+  /* Row hover/focus inverts. The title link is stretched over the whole row. */
+  tbody tr.has-link {
+    position: relative;
+  }
+  tbody tr.has-link:hover,
+  tbody tr.has-link:focus-within {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  tbody tr.has-link a {
+    text-decoration: none;
+  }
+  tbody tr.has-link a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  tbody tr.has-link a:hover,
+  tbody tr.has-link a:focus-visible {
+    background: transparent;
+    color: inherit;
+  }
+  tbody tr.has-link:has(a:focus-visible) {
+    outline: 2px solid var(--signal);
+    outline-offset: 0;
+  }
+
+  @media (max-width: 47.99rem) {
+    .ls,
+    .ls thead,
+    .ls tbody {
+      display: block;
+    }
+    .ls tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 0 var(--x2);
+      padding-block: calc(var(--lh) * 0.25);
+    }
+    .ls tbody tr {
+      border-top: 1px dashed currentColor;
+    }
+    .ls th,
+    .ls td {
+      padding: 0;
+    }
+    .c-title { order: 1; }
+    .c-year { order: 2; }
+    .c-engine { order: 3; }
+    .c-team,
+    .c-role,
+    .c-context {
+      display: none;
+    }
+    thead .c-more {
+      display: none;
+    }
+    tbody .c-more {
+      display: block;
+      order: 4;
+      grid-column: 1 / -1;
+    }
+    /* On mobile the link is not stretched, so the details toggle stays tappable. */
+    tbody tr.has-link a::after {
+      content: none;
+    }
+    tbody tr.has-link:hover {
+      background: none;
+      color: inherit;
+    }
+    tbody tr.has-link a {
+      text-decoration: underline;
+    }
+    summary {
+      cursor: pointer;
+      font-size: var(--fs-small);
+      list-style: none;
+      width: fit-content;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] summary span[aria-hidden] {
+      display: none;
+    }
+    details[open] summary::before {
+      content: '- ' / '';
+    }
+    details dl {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0 var(--x2);
+      font-size: var(--fs-small);
+      padding-left: var(--x2);
+    }
+    details dl > div {
+      display: contents;
+    }
+    details dt {
+      text-transform: uppercase;
+    }
+  }
+</style>

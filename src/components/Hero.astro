@@ -1,0 +1,136 @@
+---
+import AsciiName from './AsciiName.astro';
+import AsciiButton from './AsciiButton.astro';
+import DungeonMap from './DungeonMap.astro';
+import { getProfile, isReal } from '../lib/data';
+
+const p = await getProfile();
+const email = isReal(p.links.email) ? `mailto:${p.links.email}` : undefined;
+---
+
+<section class="hero wrap" aria-labelledby="hero-name">
+  <div class="hero__main">
+    <h1 id="hero-name" class="sr-only">{p.name}</h1>
+    <AsciiName text={p.name} />
+
+    <div class="hero__split">
+    <div class="hero__info">
+    <p class="hero__role glyph-2x">{p.roleLine}</p>
+    <p class="hero__pitch">{p.pitch}</p>
+
+    <ul class="hero__proof upper" role="list" aria-label="Highlights">
+      {
+        p.proof.map((fact, i) => (
+          <li>
+            {i > 0 && <span class="hero__sep" aria-hidden="true">·&nbsp;</span>}
+            {fact}
+          </li>
+        ))
+      }
+    </ul>
+
+    <nav class="hero__ctas" aria-label="Contact and links">
+      <AsciiButton label="Resume.pdf" href={isReal(p.links.resume) ? p.links.resume : undefined} />
+      <AsciiButton label="Email" href={email} />
+      <AsciiButton label="Itch" href={isReal(p.links.itch) ? p.links.itch : undefined} external />
+      <AsciiButton label="LinkedIn" href={isReal(p.links.linkedin) ? p.links.linkedin : undefined} external />
+    </nav>
+
+    <p class="hero__avail">
+      <span class="hero__dot" aria-hidden="true">●&nbsp;</span>{p.availability}
+    </p>
+    </div>
+    <DungeonMap class="hero__map" />
+    </div>
+  </div>
+
+  <a class="hero__cue glyph" href="#work">
+    <span class="sr-only">Skip to work</span>
+    <span class="hero__arrow" aria-hidden="true">↓</span>
+  </a>
+</section>
+
+<style>
+  .hero {
+    min-height: calc(100svh - 4rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: var(--y2);
+    position: relative;
+  }
+  .hero__main {
+    display: grid;
+    gap: var(--y1);
+  }
+  .hero__split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--y1) var(--x4);
+    align-items: start;
+  }
+  .hero__info {
+    display: grid;
+    gap: var(--y1);
+    min-width: 0;
+  }
+  @media (max-width: 71.99rem) {
+    .hero__split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero :global(.hero__map) {
+      display: none;
+    }
+  }
+  .hero__role {
+    text-transform: uppercase;
+    max-width: 40ch;
+  }
+  .hero__pitch {
+    max-width: var(--measure);
+  }
+  .hero__proof {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--x1);
+    font-family: var(--font-glyph);
+    font-size: var(--glyph-1x);
+    line-height: var(--lh);
+    border-block: 1px solid var(--fg);
+    padding-block: var(--y-half);
+  }
+  @media (max-width: 40rem) {
+    .hero__proof {
+      flex-direction: column;
+    }
+    .hero__sep {
+      display: none;
+    }
+  }
+  .hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--x2);
+  }
+  .hero__avail {
+    font-size: var(--fs-small);
+  }
+  .hero__cue {
+    align-self: center;
+    margin-top: var(--y2);
+    text-decoration: none;
+    font-size: var(--glyph-2x);
+    padding: 0 8px;
+  }
+  .hero__arrow {
+    display: block;
+    animation: bob 0.8s steps(2, jump-none) 6 alternate; /* ~5 s, then rests */
+  }
+  @keyframes bob {
+    from { transform: translateY(0); }
+    to { transform: translateY(8px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__arrow { animation: none; }
+  }
+</style>

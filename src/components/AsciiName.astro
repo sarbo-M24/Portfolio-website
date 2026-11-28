@@ -1,0 +1,83 @@
+---
+/**
+ * Name rendered as ASCII art at build time (figlet, zero client JS).
+ * Three variants; CSS container queries show exactly one so nothing ever overflows.
+ * Decorative: the caller provides the real <h1> text.
+ *
+ * The art is emitted as SVG paths traced from the VGA font's glyph outlines, with
+ * shape-rendering: crispEdges. As live text, Windows display scaling (e.g. 125%) puts
+ * glyphs on fractional device pixels and ClearType leaves hairline seams + color
+ * fringes between every █. Same glyphs, but snapped to whole pixels.
+ */
+import { readFileSync } from 'node:fs';
+import figlet from 'figlet';
+import opentype from 'opentype.js';
+
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+
+type Font = NonNullable<Parameters<typeof figlet.textSync>[1]> extends infer O ? (O extends { font?: infer F } ? NonNullable<F> : never) : never;
+const render = (s: string, font: Font) =>
+  figlet
+    .textSync(s.toUpperCase(), { font })
+    .split('\n')
+    .map((l) => l.replace(/\s+$/, ''))
+    .filter((l, i, all) => l.length > 0 || all.slice(i).some((x) => x.trim()))
+    .join('\n');
+
+const buf = readFileSync('fonts-src/WebPlus_IBM_VGA_8x16.woff');
+const vga = opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length));
+
+/** ASCII block → SVG. size = font px (16 = 1×, 8 = half); glyph cell is size/2 × size. */
+const toSvg = (art: string, size: number) => {
+  const lines = art.split('\n');
+  const cols = Math.max(...lines.map((l) => [...l].length));
+  const w = (cols * size) / 2;
+  const h = lines.length * size;
+  const d = lines.map((l, i) => vga.getPath(l, 0, i * size + size * 0.75, size).toPathData(1)).join('');
+  return { cols, w, h, svg: `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" shape-rendering="crispEdges" focusable="false"><path fill="currentColor" d="${d}"/></svg>` };
+};
+
+const words = text.trim().split(/\s+/);
+// ANSI Regular: solid blocks only (ANSI Shadow's outline strokes hurt legibility).
+const wide = toSvg(render(text, 'ANSI Regular'), 16);
+// Stacked variants put a blank row between the words so they don't touch.
+const stacked = toSvg(words.map((w) => render(w, 'ANSI Regular')).join('\n\n'), 16);
+// Narrow: only full blocks (█), so it still reads at half size.
+const narrow = toSvg(words.map((w) => render(w, 'ANSI Regular')).join('\n\n'), 8);
+---
+
+<div class="ascii-name" aria-hidden="true">
+  <div class="v v-wide" set:html={wide.svg} />
+  <div class="v v-stacked" set:html={stacked.svg} />
+  <div class="v v-narrow" set:html={narrow.svg} />
+</div>
+
+<Fragment set:html={`<style>
+  @container (min-width: ${wide.w}px) {
+    .ascii-name div.v-wide { display: block; }
+    .ascii-name div.v-narrow { display: none; }
+  }
+  @container (min-width: ${stacked.w}px) and (max-width: ${wide.w - 0.02}px) {
+    .ascii-name div.v-stacked { display: block; }
+    .ascii-name div.v-narrow { display: none; }
+  }
+</style>`} />
+
+<style>
+  .ascii-name {
+    container-type: inline-size;
+    width: 100%;
+    user-select: none;
+  }
+  .v :global(svg) {
+    display: block;
+    max-width: none;
+  }
+  .v-wide,
+  .v-stacked {
+    display: none;
+  }
+</style>

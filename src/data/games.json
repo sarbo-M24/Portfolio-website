@@ -1,0 +1,11 @@
+[
+  { "year": 2026, "title": "Spicy Vendor", "engine": "TODO", "team": "TODO", "role": "TODO", "context": "GameJam Jaipur · 1st", "itchUrl": "TODO", "duration": "24 hr" },
+  { "year": 2025, "title": "Risky Dungeon", "engine": "Unity", "team": 2, "role": "TODO", "context": "Brackeys Jam 25.2", "itchUrl": "TODO", "duration": "1 wk" },
+  { "year": 2024, "title": "It's Raining Cats and Dogs", "engine": "Godot", "team": 8, "role": "Game Designer & PM", "context": "Brackeys Jam 24.2", "itchUrl": "TODO", "duration": "1 wk" },
+  { "year": "TODO", "title": "Kitchen Chaos", "engine": "Unity", "team": 1, "role": "TODO", "context": "TODO", "itchUrl": "TODO", "duration": "4 wk" },
+  { "year": "TODO", "title": "Neon Rush", "engine": "Unity", "team": 1, "role": "TODO", "context": "TODO", "itchUrl": "TODO", "duration": "5 wk", "notes": "URP" },
+  { "year": "TODO", "title": "Level 256", "engine": "Unity", "team": 2, "role": "TODO", "context": "TODO", "itchUrl": "TODO", "duration": "2 days", "notes": "Custom ASCII shader" },
+  { "year": "TODO", "title": "AntiVirus", "engine": "Unity", "team": 1, "role": "TODO", "context": "TODO", "itchUrl": "TODO", "duration": "4 wk" },
+  { "year": "TODO", "title": "Dungeon Escape", "engine": "TODO", "team": "TODO", "role": "TODO", "context": "TODO", "itchUrl": "TODO" },
+  { "year": "TODO", "title": "My First Platformer", "engine": "TODO", "team": "TODO", "role": "TODO", "context": "TODO", "itchUrl": "TODO" }
+]

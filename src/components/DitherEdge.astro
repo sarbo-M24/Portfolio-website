@@ -1,0 +1,33 @@
+---
+/**
+ * Three-row ░▒▓ glyph band: a 1-bit "dithered" fade between a dark and a light block.
+ * Drawn with mask tiles traced from the VGA font, so it tiles without seams at any
+ * display scaling. Colour = the light tone; background = the dark page.
+ *   to="light": ░ ▒ ▓ top→bottom (fades into a light block below)
+ *   to="dark":  ▓ ▒ ░ top→bottom (fades out of a light block above)
+ */
+import { glyphTile } from '../lib/glyphs';
+
+interface Props {
+  to: 'light' | 'dark';
+}
+const { to } = Astro.props;
+const rows = to === 'light' ? ['░', '▒', '▓'] : ['▓', '▒', '░'];
+---
+
+<div class="dither" aria-hidden="true">
+  {rows.map((ch) => <div class="dither__row" style={`--tile:${glyphTile(ch)}`} />)}
+</div>
+
+<style>
+  .dither {
+    display: grid;
+    background: var(--ink);
+  }
+  .dither__row {
+    height: 16px;
+    background: var(--paper);
+    -webkit-mask: var(--tile) repeat-x 0 0 / 8px 16px;
+    mask: var(--tile) repeat-x 0 0 / 8px 16px;
+  }
+</style>

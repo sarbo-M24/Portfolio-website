@@ -1,0 +1,69 @@
+---
+/**
+ * Set dressing: a procedurally generated roguelike map, re-seeded on every build
+ * (seed = build date), echoing the MonoKill dungeon generator. Decorative only.
+ */
+import AsciiFrame from './AsciiFrame.astro';
+import { dungeon } from '../lib/dungeon';
+import { glyphSvg } from '../lib/glyphs';
+
+interface Props {
+  class?: string;
+}
+const { class: cls = '' } = Astro.props;
+const now = new Date();
+const seed = Number(now.toISOString().slice(0, 10).replaceAll('-', ''));
+const map = dungeon(seed);
+const { svg, h } = glyphSvg(map.art, 16);
+---
+
+<figure class:list={['map', cls]} aria-hidden="true">
+  <AsciiFrame label={`LVL ${String(map.rooms).padStart(2, '0')}`}>
+    <div class="map__art" set:html={svg} />
+    <span class="map__scan" style={`--scan-h:${h + 16}px`} />
+  </AsciiFrame>
+  <figcaption class="map__cap glyph">PROC-GEN · SEED {seed} · NEW MAP EVERY BUILD</figcaption>
+</figure>
+
+<style>
+  .map {
+    margin: 0;
+    width: fit-content;
+    user-select: none;
+  }
+  .map :global(.frame__body) {
+    padding: var(--y-half) 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  /* faint scanline: three slow passes after load, then gone */
+  .map__scan {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: var(--fg);
+    opacity: 0;
+    animation: scan 1.6s steps(24, end) 0.6s 3;
+  }
+  @keyframes scan {
+    0% { opacity: 0.25; transform: translateY(0); }
+    100% { opacity: 0.25; transform: translateY(var(--scan-h, 300px)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .map__scan { display: none; }
+  }
+  .map__art :global(svg) {
+    display: block;
+    max-width: none;
+  }
+  .map__cap {
+    /* never wider than the map: the caption wraps instead of stretching the frame */
+    width: 0;
+    min-width: 100%;
+    margin-top: 8px;
+    opacity: 0.72;
+    text-transform: uppercase;
+    font-size: var(--glyph-1x);
+    line-height: var(--lh);
+  }
+</style>

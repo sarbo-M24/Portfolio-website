@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import AsciiFrame from '../components/AsciiFrame.astro';
+import AsciiButton from '../components/AsciiButton.astro';
+import figlet from 'figlet';
+
+const art = figlet
+  .textSync('404', { font: 'ANSI Regular' })
+  .split('\n')
+  .filter((l) => l.trim())
+  .join('\n');
+---
+
+<Base title="404 · Page not found" noindex>
+  <div class="nf wrap">
+    <AsciiFrame line="double" class="nf__frame">
+      <pre class="glyph nf__art" aria-hidden="true">{art}</pre>
+      <h1 class="glyph upper">Page not found</h1>
+      <p>This level hasn't been generated yet.</p>
+      <AsciiButton label="← Back to start" href="/" />
+    </AsciiFrame>
+  </div>
+</Base>
+
+<style>
+  .nf {
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+  }
+  .nf__frame {
+    width: min(100%, calc(var(--cw) * 60));
+  }
+  .nf__frame :global(.frame__body) {
+    display: grid;
+    gap: var(--y-half);
+    justify-items: center;
+    text-align: center;
+    padding: var(--y1) var(--x2);
+  }
+  .nf__art {
+    margin: 0;
+    overflow: hidden;
+    max-width: 100%;
+  }
+</style>

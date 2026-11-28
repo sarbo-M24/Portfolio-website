@@ -1,0 +1,47 @@
+---
+/** Numbered section header: "01 // WORK ──────────── ·" The number and rule are decorative. */
+interface Props {
+  num: number;
+  label: string;
+  id: string;
+}
+const { num, label, id } = Astro.props;
+---
+
+<div class="shead reveal">
+  <h2 {id} class="shead__title upper">
+    <span class="shead__num" aria-hidden="true">{String(num).padStart(2, '0')} // </span>{label}
+  </h2>
+  <span class="shead__rule reveal-x" aria-hidden="true">{'─'.repeat(240)}</span>
+  <span class="shead__end glyph" aria-hidden="true">◆</span>
+</div>
+
+<style>
+  .shead {
+    display: flex;
+    align-items: center;
+    gap: var(--x1);
+    margin-bottom: var(--y1);
+  }
+  .shead__title {
+    /* may wrap on very narrow phones (320px) instead of pushing the page wider */
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .shead__num {
+    opacity: 0.72; /* ≥ 4.5:1 on both dark and light */
+  }
+  .shead__rule {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    contain: inline-size;
+    white-space: pre;
+    font-family: var(--font-glyph);
+    font-size: var(--glyph-1x);
+    line-height: 1;
+  }
+  .shead__end {
+    flex: none;
+  }
+</style>

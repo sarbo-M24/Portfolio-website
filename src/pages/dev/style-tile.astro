@@ -1,0 +1,180 @@
+---
+/**
+ * Hidden style tile (Phase 1 review surface). Not linked anywhere, noindex.
+ * Sample card data lives here on purpose: it's a dev fixture, not site content.
+ * Test media comes from `npm run media:test` (dev only; skipped in prod builds).
+ */
+import Base from '../../layouts/Base.astro';
+import AsciiFrame from '../../components/AsciiFrame.astro';
+import AsciiDivider from '../../components/AsciiDivider.astro';
+import AsciiButton from '../../components/AsciiButton.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Media from '../../components/Media.astro';
+import AsciiMediaScript from '../../components/AsciiMediaScript.astro';
+
+const sample = {
+  order: 0,
+  slug: 'sample',
+  category: 'live' as const,
+  title: 'Sample Card',
+  hook: 'A fixture to check the card at every width.',
+  status: 'Live',
+  role: 'Gameplay Programmer',
+  team: 2 as const,
+  duration: '6 wk',
+  engine: 'Unity',
+  platform: 'PC',
+  bullets: [
+    'Problem → what I did → outcome, with a number: cut load time 40%.',
+    'A second bullet long enough to wrap onto another line so the hanging indent is visible.',
+  ],
+  links: { play: 'https://example.com', video: 'TODO' as const },
+  media: { poster: '_test-still.png', loop: '_test-loop.mp4', alt: 'Zooming fractal test clip' },
+  hasPage: false,
+  caseStudy: {},
+};
+const swatches = [
+  ['--ink', 'text, frames'],
+  ['--paper', 'background'],
+  ['--signal', 'hover, focus, selection only'],
+];
+---
+
+<Base title="Style tile" noindex>
+  <div class="tile wrap">
+    <h1 class="glyph-2x upper">Style tile</h1>
+
+    <section>
+      <h2 class="upper">Color</h2>
+      <AsciiDivider />
+      <ul class="swatches" role="list">
+        {
+          swatches.map(([v, use]) => (
+            <li>
+              <span class="sw" style={`background: var(${v})`} />
+              <code>{v}</code>
+              <span class="muted">{use}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="invert pad">Inverted block: paper on ink. <a href="#">A link inside.</a></p>
+    </section>
+
+    <section>
+      <h2 class="upper">Type</h2>
+      <AsciiDivider />
+      <p class="glyph-2x upper">VGA 8x16 · 32px heading</p>
+      <p class="glyph upper">VGA 8x16 · 16px label ░▒▓█ ┌─┐ ╔═╗ ► → ↓</p>
+      <p>JetBrains Mono 16/24 body. The quick brown fox jumps over the lazy dog. 0123456789 <a href="#">link</a></p>
+      <p style="font-size: var(--fs-small)">Small 14px: metadata rows, captions.</p>
+      <p>Grid check:</p>
+      <pre class="grid-check" aria-hidden="true">{'0123456789'.repeat(8)}
+{'|·········'.repeat(8)}</pre>
+    </section>
+
+    <section>
+      <h2 class="upper">Buttons</h2>
+      <AsciiDivider />
+      <div class="row">
+        <AsciiButton label="Resume.pdf" href="#" />
+        <AsciiButton label="Itch" href="https://example.com" external />
+        <AsciiButton label="Not set" />
+      </div>
+    </section>
+
+    <section>
+      <h2 class="upper">Frames</h2>
+      <AsciiDivider />
+      <div class="frames">
+        <AsciiFrame><p>Single frame. Resize the window: edges rebuild to the width.</p></AsciiFrame>
+        <AsciiFrame line="double" label="LABEL"><p>Double frame with a label in the top edge.</p></AsciiFrame>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="upper">Card</h2>
+      <AsciiDivider />
+      <div class="card-demo">
+        <ProjectCard item={sample} variant="live" headingLevel={3} />
+        <div>
+          <p class="glyph upper">Dithered still (Atkinson)</p>
+          <Media poster="_test-still.png" alt="Gradient dither test" />
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="upper">Table row</h2>
+      <AsciiDivider />
+      <table class="t">
+        <thead><tr><th>Year</th><th>Title</th><th>Engine</th><th>Team</th><th>Role</th><th>Context</th></tr></thead>
+        <tbody>
+          <tr><td>2026</td><td><a href="#">Hover me</a></td><td>Unity</td><td>2</td><td>Designer</td><td>Jam</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+  <AsciiMediaScript />
+</Base>
+
+<style>
+  .tile {
+    display: grid;
+    gap: var(--y2);
+    padding-block: var(--y2) var(--y4);
+  }
+  section {
+    display: grid;
+    gap: var(--y-half);
+  }
+  .swatches {
+    display: grid;
+    gap: var(--y-half);
+  }
+  .swatches li {
+    display: flex;
+    gap: var(--x2);
+    align-items: center;
+  }
+  .sw {
+    width: calc(var(--cw) * 6);
+    height: var(--lh);
+    outline: 1px solid var(--fg);
+  }
+  .pad {
+    padding: var(--y-half) var(--x2);
+  }
+  .row {
+    display: flex;
+    gap: var(--x2);
+    flex-wrap: wrap;
+  }
+  .frames,
+  .card-demo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--cw) * 44)), 1fr));
+    gap: var(--x2);
+    align-items: start;
+  }
+  .grid-check {
+    overflow: hidden;
+  }
+  .t {
+    border-collapse: collapse;
+  }
+  .t th {
+    font-family: var(--font-glyph);
+    font-weight: 400;
+    text-align: left;
+    text-transform: uppercase;
+    padding-right: var(--x2);
+  }
+  .t td {
+    padding-right: var(--x2);
+  }
+  .t tbody tr:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+</style>

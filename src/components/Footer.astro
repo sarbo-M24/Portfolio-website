@@ -1,0 +1,152 @@
+---
+import AsciiDivider from './AsciiDivider.astro';
+import AsciiButton from './AsciiButton.astro';
+import CopyEmail from './CopyEmail.astro';
+import SectionHead from './SectionHead.astro';
+import DitherEdge from './DitherEdge.astro';
+import { glyphSvg } from '../lib/glyphs';
+import figlet from 'figlet';
+import { getProfile, getSite, isReal } from '../lib/data';
+
+const p = await getProfile();
+const site = await getSite();
+const email = isReal(p.links.email) ? p.links.email : undefined;
+const built = new Date();
+const builtIso = built.toISOString().slice(0, 10);
+const signArt = glyphSvg(
+  figlet
+    .textSync(site.footer.art.toUpperCase(), { font: 'ANSI Regular' })
+    .split('\n')
+    .map((l) => l.replace(/\s+$/, ''))
+    .filter(Boolean)
+    .join('\n'),
+  16,
+);
+---
+
+<DitherEdge to="light" />
+<footer id="contact" class="footer invert" aria-labelledby="contact-title">
+  <div class="wrap">
+    <SectionHead num={3} label={site.contact.label} id="contact-title" />
+    <div class="footer__grid reveal">
+
+    <dl class="footer__list">
+      <div>
+        <dt>Email</dt>
+        <dd>
+          {
+            email ? (
+              <>
+                <a href={`mailto:${email}`}>{email}</a>
+                <button type="button" class="copy glyph" data-copy={email} hidden>
+                  <span aria-hidden="true">[ </span>
+                  <span class="copy__label">Copy</span>
+                  <span aria-hidden="true"> ]</span>
+                </button>
+                <span class="sr-only" role="status" data-copy-status />
+              </>
+            ) : (
+              'TODO'
+            )
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>Links</dt>
+        <dd class="footer__links">
+          <AsciiButton label="LinkedIn" href={isReal(p.links.linkedin) ? p.links.linkedin : undefined} external />
+          <AsciiButton label="Itch" href={isReal(p.links.itch) ? p.links.itch : undefined} external />
+          <AsciiButton label="Resume.pdf" href={isReal(p.links.resume) ? p.links.resume : undefined} />
+        </dd>
+      </div>
+      <div>
+        <dt>Location</dt>
+        <dd>{p.location}</dd>
+      </div>
+    </dl>
+    <div class="footer__art" aria-hidden="true" set:html={signArt.svg} />
+    </div>
+
+    <AsciiDivider pattern="─" />
+    <p class="footer__signoff glyph">
+      <span aria-hidden="true">-- </span>{site.footer.signoff}<span aria-hidden="true"> --</span>
+    </p>
+    <p class="footer__meta">
+      © {built.getFullYear()} {p.name} · Last updated <time datetime={builtIso}>{builtIso}</time>
+    </p>
+  </div>
+</footer>
+
+{email && <CopyEmail />}
+
+<style>
+  .footer {
+    padding-block: var(--y2) var(--y4);
+  }
+  .footer__grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--y1) var(--x4);
+  }
+  .footer__art :global(svg) {
+    display: block;
+    max-width: none;
+  }
+  @media (max-width: 30rem) {
+    .footer__art {
+      display: none;
+    }
+  }
+  .footer__list {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--y-half) var(--x4);
+    padding-block: var(--y1);
+  }
+  .footer__list > div {
+    display: contents;
+  }
+  .footer__list dt {
+    font-family: var(--font-glyph);
+    font-size: var(--glyph-1x);
+    line-height: var(--lh);
+    text-transform: uppercase;
+  }
+  .footer__list dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--x2);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .copy {
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    line-height: var(--lh);
+    text-transform: uppercase;
+  }
+  .copy:hover {
+    background: var(--signal);
+    color: var(--ink);
+  }
+  .footer__signoff {
+    margin-top: var(--y1);
+    line-height: var(--lh);
+  }
+  .footer__meta {
+    font-size: var(--fs-small);
+  }
+  @media (max-width: 30rem) {
+    .footer__list {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .footer__list dd {
+      margin-bottom: var(--y-half);
+    }
+  }
+</style>

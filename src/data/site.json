@@ -1,0 +1,31 @@
+{
+  "meta": {
+    "title": "Sarbojit Mandal · Technical Game Designer",
+    "description": "Technical game designer and Unity gameplay programmer. Combat, progression, procedural generation and the tools behind them.",
+    "siteUrl": "TODO"
+  },
+  "work": {
+    "breakdown": {
+      "label": "Breakdowns",
+      "blurb": "Deconstructions of shipped games: systems, economy, design intent."
+    },
+    "live": {
+      "label": "Live Projects",
+      "blurb": "Games I've shipped and maintain."
+    },
+    "title": "Work"
+  },
+  "index": {
+    "label": "Game index"
+  },
+  "footer": {
+    "signoff": "GG · thanks for reading",
+    "art": "GG"
+  },
+  "nav": {
+    "status": "Available for hire"
+  },
+  "contact": {
+    "label": "Contact"
+  }
+}

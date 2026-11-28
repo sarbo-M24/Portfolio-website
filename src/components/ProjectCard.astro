@@ -1,0 +1,117 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import AsciiFrame from './AsciiFrame.astro';
+import AsciiButton from './AsciiButton.astro';
+import Media from './Media.astro';
+import { isReal, teamLabel } from '../lib/data';
+
+interface Props {
+  item: CollectionEntry<'work'>['data'];
+  variant: 'breakdown' | 'live';
+  headingLevel?: 3 | 4;
+}
+const { item, variant, headingLevel = 4 } = Astro.props;
+const H = `h${headingLevel}` as 'h3' | 'h4';
+const pageHref = item.hasPage ? `/work/${item.slug}/` : undefined;
+const titleId = `card-${item.slug}`;
+
+// Fixed order and format on every card so recruiters can compare at a glance.
+const meta = [
+  ['Role', item.role],
+  ['Team', teamLabel(item.team)],
+  ['Duration', item.duration],
+  ['Engine', item.engine],
+] as const;
+---
+
+<AsciiFrame as="article" class:list={['card', 'reveal', `card--${variant}`]} aria-labelledby={titleId}>
+  <Media poster={item.media.poster} loop={item.media.loop} alt={item.media.alt} />
+
+  <div class="card__head">
+    <H class="card__title" id={titleId}>
+      {pageHref ? <a href={pageHref}>{item.title}</a> : item.title}
+    </H>
+    <span class="card__status glyph"><span class="sr-only">Status: </span>{item.status}</span>
+  </div>
+
+  <p class="card__hook">{item.hook}</p>
+
+  <dl class="card__meta upper">
+    {
+      meta.map(([k, v], i) => (
+        <div>
+          <dt class="sr-only">{k}</dt>
+          <dd>
+            {i > 0 && <span aria-hidden="true">&nbsp;·&nbsp;</span>}
+            {v}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <ul class="card__bullets" role="list">
+    {item.bullets.map((b) => <li>{b}</li>)}
+  </ul>
+
+  <div class="card__actions">
+    <AsciiButton label="Play" href={isReal(item.links.play) ? item.links.play : undefined} external />
+    {isReal(item.links.video) && <AsciiButton label="Video" href={item.links.video} external />}
+    {pageHref && <AsciiButton label="Breakdown →" href={pageHref} aria-label={`Breakdown: ${item.title}`} />}
+  </div>
+</AsciiFrame>
+
+<style>
+  .card :global(.frame__body) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--y-half);
+  }
+  /* Hover / keyboard focus anywhere in the card: the box-drawing frame lights up. */
+  .card:is(:hover, :focus-within) :global(:is(.frame__c, .frame__h, .frame__v)) {
+    color: var(--signal);
+  }
+  .card__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--x2);
+    margin-top: var(--y-half);
+  }
+  .card__title {
+    font-size: var(--glyph-2x);
+    line-height: var(--glyph-2x);
+    text-transform: uppercase;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .card__title a { text-decoration: none; }
+  .card__status {
+    flex: none;
+    text-transform: uppercase;
+    background: var(--fg);
+    color: var(--bg);
+    padding: 0 8px;
+    line-height: var(--lh);
+  }
+  .card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--fs-small);
+  }
+  .card__meta > div { display: contents; }
+  .card__bullets li {
+    padding-left: calc(var(--cw) * 2);
+    text-indent: calc(var(--cw) * -2);
+  }
+  .card__bullets li::before {
+    content: '▸ ' / '';
+  }
+  .card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--x2);
+    margin-top: auto;
+    padding-top: var(--y-half);
+  }
+</style>

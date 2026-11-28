@@ -1,0 +1,64 @@
+---
+import AsciiFrame from './AsciiFrame.astro';
+import AsciiButton from './AsciiButton.astro';
+import DitherEdge from './DitherEdge.astro';
+import { getAchievement, isReal, teamLabel } from '../lib/data';
+
+const a = await getAchievement();
+---
+
+<DitherEdge to="light" />
+<section class="band invert" aria-labelledby="achievement-title">
+  <div class="wrap">
+    <AsciiFrame line="double" class="band__frame reveal">
+      <h2 id="achievement-title" class="band__title upper">
+        <span class="band__star" aria-hidden="true">★ </span>{a.placement} · {a.event} · {a.date}
+      </h2>
+      <p class="band__game">
+        <strong class="upper">{a.game}</strong>: {a.summary}
+      </p>
+      <div class="band__row">
+        <p>Role: {a.role} · Team: {teamLabel(a.team)}</p>
+        <div class="band__actions">
+          <AsciiButton label="Play" href={isReal(a.links.play) ? a.links.play : undefined} external />
+          <AsciiButton label="Video" href={isReal(a.links.video) ? a.links.video : undefined} external />
+        </div>
+      </div>
+    </AsciiFrame>
+  </div>
+</section>
+<DitherEdge to="dark" />
+
+<style>
+  .band {
+    padding-block: var(--y2);
+  }
+  .band :global(.frame__body) {
+    padding: var(--y1) var(--x2);
+    display: grid;
+    gap: var(--y-half);
+  }
+  .band__title {
+    font-size: var(--glyph-2x);
+    line-height: var(--glyph-2x);
+  }
+  /* ★ isn't in the VGA font; JetBrains Mono doesn't have it either, so it comes from a system font. */
+  .band__star {
+    color: var(--signal);
+  }
+  .band__game strong {
+    font-family: var(--font-glyph);
+    font-weight: 400;
+    font-size: var(--glyph-1x);
+  }
+  .band__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--x4);
+  }
+  .band__actions {
+    display: flex;
+    gap: var(--x2);
+  }
+</style>

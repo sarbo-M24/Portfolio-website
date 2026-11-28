@@ -1,0 +1,70 @@
+[
+  {
+    "slug": "monokill",
+    "category": "live",
+    "title": "MonoKill",
+    "hook": "1-bit top-down roguelike boomer shooter.",
+    "status": "TODO",
+    "role": "TODO",
+    "team": "TODO",
+    "duration": "TODO",
+    "engine": "TODO",
+    "platform": "TODO",
+    "bullets": [
+      "Built the combat system, weapon upgrades and progression scaling.",
+      "Designed enemies and difficulty.",
+      "Wrote the procedural dungeon generator."
+    ],
+    "links": { "play": "TODO", "video": "TODO" },
+    "media": { "poster": "TODO", "loop": "TODO", "alt": "TODO" },
+    "hasPage": false
+  },
+  {
+    "slug": "crumble-chess",
+    "category": "live",
+    "title": "Crumble Chess",
+    "hook": "Play Store puzzle game. TODO",
+    "status": "TODO",
+    "role": "TODO",
+    "team": "TODO",
+    "duration": "TODO",
+    "engine": "TODO",
+    "platform": "Android",
+    "bullets": ["TODO"],
+    "links": { "play": "TODO", "video": "TODO" },
+    "media": { "poster": "TODO", "loop": "TODO", "alt": "TODO" },
+    "hasPage": false
+  },
+  {
+    "slug": "breakdown-01",
+    "category": "breakdown",
+    "title": "TODO",
+    "hook": "F2P game breakdown. TODO",
+    "status": "TODO",
+    "role": "TODO",
+    "team": "TODO",
+    "duration": "TODO",
+    "engine": "TODO",
+    "platform": "TODO",
+    "bullets": ["TODO"],
+    "links": { "play": "TODO", "video": "TODO" },
+    "media": { "poster": "TODO", "loop": "TODO", "alt": "TODO" },
+    "hasPage": false
+  },
+  {
+    "slug": "breakdown-02",
+    "category": "breakdown",
+    "title": "TODO",
+    "hook": "TODO",
+    "status": "TODO",
+    "role": "TODO",
+    "team": "TODO",
+    "duration": "TODO",
+    "engine": "TODO",
+    "platform": "TODO",
+    "bullets": ["TODO"],
+    "links": { "play": "TODO", "video": "TODO" },
+    "media": { "poster": "TODO", "loop": "TODO", "alt": "TODO" },
+    "hasPage": false
+  }
+]

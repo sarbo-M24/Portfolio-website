@@ -1,0 +1,87 @@
+---
+/**
+ * [ LABEL ] link. Brackets are aria-hidden so screen readers hear only the label.
+ * With no href it renders as inert text (for links that are still TODO).
+ */
+interface Props {
+  href?: string;
+  label: string;
+  external?: boolean;
+  download?: boolean;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { href, label, external = false, download = false, class: cls = '', ...rest } = Astro.props;
+---
+
+{
+  href ? (
+    <a
+      class:list={['btn', cls]}
+      href={href}
+      {...(external ? { rel: 'noopener', target: '_blank' } : {})}
+      {...(download ? { download: '' } : {})}
+      {...rest}
+    >
+      <span class="btn__l" aria-hidden="true">[ </span>
+      {label}
+      {external && <span class="sr-only"> (opens in a new tab)</span>}
+      <span class="btn__r" aria-hidden="true"> ]</span>
+    </a>
+  ) : (
+    <span class:list={['btn', 'btn--off', cls]} title="Link not set yet (TODO)" {...rest}>
+      <span class="btn__l" aria-hidden="true">[ </span>
+      {label}
+      <span class="btn__r" aria-hidden="true"> ]</span>
+    </span>
+  )
+}
+
+<style>
+  .btn {
+    display: inline-block;
+    font-family: var(--font-glyph);
+    font-size: var(--glyph-1x);
+    line-height: var(--lh);
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    padding-inline: 0;
+  }
+  a.btn:hover,
+  a.btn:focus-visible {
+    background: var(--signal);
+    color: var(--ink);
+  }
+  /* Hover/focus: the brackets snap in around the label, "[ PLAY ]" → "[PLAY]".
+     One glyph cell (8px), two pixel-y steps, transform only. */
+  .btn__l,
+  .btn__r {
+    display: inline-block;
+    white-space: pre; /* keep the space inside the bracket span */
+    transition: transform 120ms steps(2, end);
+  }
+  a.btn:hover .btn__l,
+  a.btn:focus-visible .btn__l {
+    transform: translateX(8px);
+  }
+  a.btn:hover .btn__r,
+  a.btn:focus-visible .btn__r {
+    transform: translateX(-8px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn__l,
+    .btn__r {
+      transition: none;
+    }
+  }
+  /* inert buttons don't animate; inline keeps the strike-through running across the brackets */
+  .btn--off .btn__l,
+  .btn--off .btn__r {
+    display: inline;
+  }
+  .btn--off {
+    text-decoration: line-through;
+    opacity: 0.72; /* stays above 4.5:1 contrast */
+  }
+</style>

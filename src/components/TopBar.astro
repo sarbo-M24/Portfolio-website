@@ -1,0 +1,99 @@
+---
+/** Slim header strip: name, jump links, status tag. Not sticky; zero JS. */
+import { getProfile, getSite } from '../lib/data';
+
+const p = await getProfile();
+const site = await getSite();
+const links = [
+  ['#work', site.work.title],
+  ['#index', site.index.label],
+  ['#contact', site.contact.label],
+] as const;
+---
+
+<header class="top">
+  <div class="top__inner wrap">
+    <a class="top__name glyph upper" href="#main">{p.name}</a>
+    <nav class="top__navwrap" aria-label="Sections">
+      <ul class="top__nav" role="list">
+        {
+          links.map(([href, label], i) => (
+            <li>
+              <span class="top__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}·</span>
+              <a href={href}>{label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <p class="top__status glyph upper">
+      <span class="top__blink" aria-hidden="true">■&nbsp;</span>{site.nav.status}
+    </p>
+  </div>
+  <div class="top__rule glyph" aria-hidden="true">{'═'.repeat(512)}</div>
+</header>
+
+<style>
+  .top__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--x2);
+    padding-block: var(--y-half);
+    flex-wrap: wrap;
+  }
+  .top__name,
+  .top__status {
+    white-space: nowrap;
+  }
+  .top__name {
+    text-decoration: none;
+    line-height: var(--lh);
+  }
+  .top__nav {
+    display: flex;
+    gap: var(--x2);
+    font-size: var(--fs-small);
+    text-transform: uppercase;
+  }
+  .top__num {
+    opacity: 0.72; /* ≥ 4.5:1 on both dark and light */
+  }
+  .top__status {
+    line-height: var(--lh);
+    font-size: var(--glyph-1x);
+  }
+  .top__blink {
+    display: inline-block;
+    animation: blink 1.2s steps(1, end) 4; /* stops after ~5 s */
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .top__blink { animation: none; }
+  }
+  .top__rule {
+    overflow: hidden;
+    contain: inline-size;
+    white-space: pre;
+    height: 16px;
+    opacity: 0.4;
+  }
+  /* Phones: just name + status on one row (section links are one scroll away). */
+  @media (max-width: 47.99rem) {
+    .top__navwrap {
+      display: none;
+    }
+    .top__inner {
+      flex-wrap: nowrap;
+      gap: var(--x1);
+    }
+  }
+  /* Smallest phones (iPhone SE): no room for the status tag; availability is in the hero. */
+  @media (max-width: 23.74rem) {
+    .top__status {
+      display: none;
+    }
+  }
+</style>

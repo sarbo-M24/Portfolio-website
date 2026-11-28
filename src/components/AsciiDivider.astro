@@ -1,0 +1,36 @@
+---
+/** Decorative ASCII rule. Horizontal rules clip to the container; vertical ones stretch to their row. */
+interface Props {
+  pattern?: string;
+  vertical?: boolean;
+  class?: string;
+}
+const { pattern = '─', vertical = false, class: cls = '' } = Astro.props;
+const run = vertical ? (pattern + '\n').repeat(400) : pattern.repeat(Math.ceil(1024 / pattern.length));
+---
+
+<span class:list={['divider', vertical ? 'divider--v' : 'divider--h', cls]} aria-hidden="true">{run}</span>
+
+<style>
+  .divider {
+    display: block;
+    overflow: hidden;
+    contain: size;
+    white-space: pre;
+    user-select: none;
+    pointer-events: none;
+  }
+  .divider--h {
+    font-family: var(--font-glyph);
+    font-size: var(--glyph-1x);
+    line-height: 1;
+    height: 16px;
+    width: 100%;
+  }
+  /* body font: ┊ lives in JetBrains Mono, the VGA font has no dotted box glyphs */
+  .divider--v {
+    font-family: var(--font-body);
+    width: var(--cw);
+    height: 100%;
+  }
+</style>

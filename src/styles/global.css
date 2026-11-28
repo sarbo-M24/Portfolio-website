@@ -1,0 +1,208 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+}
+
+/* Color roles. The page is dark: paper text on ink. .invert flips the roles,
+   so every component that uses --bg/--fg works in both. */
+:root {
+  --bg: var(--ink);
+  --fg: var(--paper);
+}
+.invert {
+  --bg: var(--paper);
+  --fg: var(--ink);
+}
+
+html {
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh);
+  font-variant-ligatures: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Glyph text: bitmap font, line-height 1 so box-drawing and blocks tile seamlessly. */
+.glyph {
+  font-family: var(--font-glyph);
+  font-size: var(--glyph-1x);
+  line-height: 1;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  text-rendering: optimizeSpeed;
+}
+.glyph-2x {
+  font-family: var(--font-glyph);
+  font-size: var(--glyph-2x);
+  line-height: 1;
+  -webkit-font-smoothing: none;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-glyph);
+  font-weight: 400;
+  -webkit-font-smoothing: none;
+}
+h2 { font-size: var(--glyph-2x); line-height: var(--glyph-2x); }
+h3 { font-size: var(--glyph-1x); line-height: var(--lh); }
+
+img, video, canvas, svg { display: block; max-width: 100%; }
+img { image-rendering: pixelated; }
+
+ul[role='list'], ol[role='list'] { list-style: none; }
+
+/* Links: underlined text color. The accent is used as a hover/focus background with
+   ink text (5.3:1), which works on both the dark page and the light .invert blocks.
+   (--signal as text on --paper is only 2.6:1, so it is never used as link text.) */
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  background: var(--signal);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+  background: var(--signal);
+  color: var(--ink);
+}
+
+::selection { background: var(--signal); color: var(--ink); }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: 0;
+  transform: translateY(-120%);
+  background: var(--fg);
+  color: var(--bg);
+  padding: 0 var(--x1);
+  z-index: 10;
+}
+.skip-link:focus-visible { transform: none; }
+
+.invert {
+  background: var(--bg);
+  color: var(--fg);
+}
+.invert ::selection { background: var(--signal); color: var(--ink); }
+
+.wrap {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.muted { opacity: 0.72; }
+.upper { text-transform: uppercase; letter-spacing: 0.04em; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Cursors ─────────────────────────────────────────────────────────────
+   Pixel-art cursors from scripts/cursors.mjs. Plain CSS, so zero JS and no lag;
+   touch devices never see them. Each rule is declared twice: url() is the
+   fallback for browsers without image-set() in `cursor`. */
+html {
+  cursor: url('/cursors/arrow.png') 0 0, default;
+  cursor: image-set(url('/cursors/arrow.png') 1x, url('/cursors/arrow@2x.png') 2x) 0 0, default;
+}
+:where(p, li, dd, dt, td, th, h1, h2, h3, h4, figcaption, blockquote, code) {
+  cursor: url('/cursors/text.png') 3 8, text;
+  cursor: image-set(url('/cursors/text.png') 1x, url('/cursors/text@2x.png') 2x) 3 8, text;
+}
+:where(a[href], button:not(:disabled), summary, label[for], [role='button']),
+:where(a[href], button, summary) * {
+  cursor: url('/cursors/pointer.png') 5 0, pointer;
+  cursor: image-set(url('/cursors/pointer.png') 1x, url('/cursors/pointer@2x.png') 2x) 5 0, pointer;
+}
+[data-ascii-media],
+[data-ascii-media] * {
+  cursor: url('/cursors/crosshair.png') 7 7, crosshair;
+  cursor: image-set(url('/cursors/crosshair.png') 1x, url('/cursors/crosshair@2x.png') 2x) 7 7, crosshair;
+}
+/* decorative glyphs and inert TODO buttons: plain arrow, no I-beam */
+[aria-hidden='true'],
+.btn--off,
+.btn--off * {
+  cursor: url('/cursors/arrow.png') 0 0, default;
+  cursor: image-set(url('/cursors/arrow.png') 1x, url('/cursors/arrow@2x.png') 2x) 0 0, default;
+}
+a[href] [aria-hidden='true'],
+button [aria-hidden='true'] {
+  cursor: inherit;
+}
+
+/* ── Motion ──────────────────────────────────────────────────────────────
+   Low-key and stepped (pixel-y), transform + opacity only.
+   Scroll reveals use CSS scroll-driven animations: zero JS. Browsers without
+   support (and anyone with reduced motion) just see everything static.
+   Looping decorations stop after < 5 s (WCAG 2.2.2: no endless motion). */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-up steps(4, end) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .reveal-x {
+      transform-origin: 0 50%;
+      animation: reveal-x steps(8, end) both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 30%;
+    }
+  }
+}
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes reveal-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes jitter {
+  0%, 100% { transform: none; }
+  25% { transform: translateX(2px); }
+  50% { transform: translateX(-1px); }
+  75% { transform: translateX(1px); }
+}

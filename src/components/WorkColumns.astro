@@ -1,0 +1,86 @@
+---
+import AsciiFrame from './AsciiFrame.astro';
+import AsciiDivider from './AsciiDivider.astro';
+import ProjectCard from './ProjectCard.astro';
+import SectionHead from './SectionHead.astro';
+import { getSite, getWork } from '../lib/data';
+
+const site = await getSite();
+const work = await getWork();
+const columns = (['breakdown', 'live'] as const).map((cat) => ({
+  cat,
+  ...site.work[cat],
+  items: work.filter((w) => w.category === cat),
+}));
+---
+
+<section id="work" class="work wrap" aria-labelledby="work-title">
+  <SectionHead num={1} label={site.work.title} id="work-title" />
+  <div class="work__cols">
+    {
+      columns.map((col, i) => (
+        <>
+          {i > 0 && <AsciiDivider vertical pattern="┊" class="work__divider" />}
+          <div class="work__col" aria-labelledby={`col-${col.cat}`}>
+            <header class="work__head reveal">
+              <AsciiFrame class="work__label">
+                <h3 id={`col-${col.cat}`} class="upper">{col.label}</h3>
+              </AsciiFrame>
+              <p class="muted">{col.blurb}</p>
+            </header>
+            <div class="work__cards">
+              {col.items.map((item) => (
+                <ProjectCard item={item} variant={col.cat} />
+              ))}
+            </div>
+          </div>
+        </>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .work {
+    padding-block: var(--y2);
+    scroll-margin-top: var(--y1);
+  }
+  .work__cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--cw) minmax(0, 1fr);
+    gap: 0 var(--x2);
+  }
+  .work__col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--y1);
+    min-width: 0;
+  }
+  .work__head {
+    display: grid;
+    gap: var(--y-half);
+  }
+  .work__label {
+    width: fit-content;
+  }
+  .work__label :global(.frame__body) {
+    padding: 0 var(--x1);
+  }
+  .work__label h3 {
+    font-size: var(--glyph-1x);
+    line-height: var(--lh);
+  }
+  .work__cards {
+    display: grid;
+    gap: var(--y1);
+  }
+  @media (max-width: 63.99rem) {
+    .work__cols {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--y2);
+    }
+    .work__cols :global(.work__divider) {
+      display: none;
+    }
+  }
+</style>

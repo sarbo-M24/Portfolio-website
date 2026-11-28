@@ -1,0 +1,67 @@
+---
+/**
+ * Box-drawing frame that rebuilds to any container width/height.
+ * Edges are long runs of glyphs clipped by overflow, so no string is sized
+ * to the content. All edge glyphs are aria-hidden.
+ */
+interface Props {
+  line?: 'single' | 'double';
+  as?: string;
+  class?: string;
+  /** optional label set into the top edge: ┌─[ LABEL ]─────┐ (decorative copy, give real text nearby) */
+  label?: string;
+  [attr: string]: unknown;
+}
+const { line = 'single', as: Tag = 'div', class: cls = '', label, ...rest } = Astro.props;
+
+const set =
+  line === 'double'
+    ? { tl: '╔', tr: '╗', bl: '╚', br: '╝', h: '═', v: '║' }
+    : { tl: '┌', tr: '┐', bl: '└', br: '┘', h: '─', v: '│' };
+
+// 512 cells covers 4096px of width at 8px per glyph; 256 rows covers 4096px of height.
+const H = set.h.repeat(512);
+const V = (set.v + '\n').repeat(256);
+---
+
+<Tag class:list={['frame', `frame--${line}`, cls]} {...rest}>
+  <span class="frame__c frame__tl glyph" aria-hidden="true">{set.tl}</span>
+  <span class="frame__h frame__t glyph" aria-hidden="true">{label ? `${set.h}[ ${label} ]${H}` : H}</span>
+  <span class="frame__c frame__tr glyph" aria-hidden="true">{set.tr}</span>
+  <span class="frame__v frame__l glyph" aria-hidden="true">{V}</span>
+  <div class="frame__body"><slot /></div>
+  <span class="frame__v frame__r glyph" aria-hidden="true">{V}</span>
+  <span class="frame__c frame__bl glyph" aria-hidden="true">{set.bl}</span>
+  <span class="frame__h frame__b glyph" aria-hidden="true">{H}</span>
+  <span class="frame__c frame__br glyph" aria-hidden="true">{set.br}</span>
+</Tag>
+
+<style>
+  .frame {
+    display: grid;
+    /* 0.5em = one bitmap glyph cell at 16px (8px wide) */
+    grid-template-columns: 8px minmax(0, 1fr) 8px;
+    grid-template-rows: 16px auto 16px;
+    min-width: 0;
+  }
+  /* contain: size → the long glyph runs never contribute to the grid's size;
+     they just stretch into their track and get clipped. */
+  .frame__c,
+  .frame__h,
+  .frame__v {
+    display: block;
+    overflow: hidden;
+    contain: size;
+    white-space: pre;
+    user-select: none;
+    pointer-events: none;
+  }
+  .frame__c,
+  .frame__h {
+    height: 16px;
+  }
+  .frame__body {
+    min-width: 0;
+    padding: var(--y-half) var(--x1);
+  }
+</style>
