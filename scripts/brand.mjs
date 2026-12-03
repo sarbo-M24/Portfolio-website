@@ -38,7 +38,7 @@ const text = (lines, x, y, size, fill) => {
 ${text(frame, 24, 15, s, PAPER)}
 ${text(art, ax, 112, s, PAPER)}
 ${text(profile.roleLine.toUpperCase(), 80, 300, 32, PAPER)}
-${text(profile.pitch, 80, 368, 16, PAPER)}
+${profile.pitch ? text(profile.pitch, 80, 368, 16, PAPER) : ''}
 ${text(profile.proof.join('  ·  '), 80, 440, 16, SIGNAL)}
 ${text('[ ' + profile.links.itch.replace(/^https?:\/\//, '').replace(/\/$/, '') + ' ]', 80, 520, 16, PAPER)}
 </svg>`;
