@@ -1,6 +1,6 @@
 # Progress log
 
-Last updated: **2026-12-03** · Repo: https://github.com/sarbo-M24/Portfolio-website (branch `master`)
+Last updated: **2026-12-03** · Repo: https://github.com/sarbo-M24/sarbo-M24.github.io (branch `master`; renamed from Portfolio-website)
 
 Read this first when resuming. `CLAUDE.md` = rules, `PLAN.md` = original plan, `README.md` = how to edit content and media.
 
@@ -18,7 +18,7 @@ Read this first when resuming. `CLAUDE.md` = rules, `PLAN.md` = original plan, `
 | 5 · ASCII footage | ✅ Built + tested with a generated clip (~1.5 KB gz, about 2.5 ms per frame on desktop) |
 | 6 · Detail page stubs | ✅ `/work/[slug]` template, `noindex` until `hasPage: true` |
 | 7 · Polish + audit | ✅ OG image, favicons, 404, Lighthouse 100/100/100/100 (mobile + desktop), CLS 0 |
-| 8 · Deploy | ⏳ **Not started.** Needs a pick between GitHub Pages and Netlify, plus the domain. No Wix redirect: the old Wix site is abandoned (no traffic), so this is a clean new site |
+| 8 · Deploy | ✅ **Live at https://sarbo-m24.github.io** (2026-12-03). GitHub Pages via `.github/workflows/deploy.yml`, auto-deploys on every push to `master` |
 
 **Commits**
 - `7bbc33e` Build 1-bit ASCII portfolio site (phases 0–7)
@@ -36,6 +36,13 @@ Read this first when resuming. `CLAUDE.md` = rules, `PLAN.md` = original plan, `
 - **Breakdown cards** have no role/team/duration/engine row (those fields are now optional). Bullets can be links (`{ "text", "href" }`).
 - **Game index years** for the six undated itch games were estimated from itch's sequential game IDs (AntiVirus 2025 is certain; Dungeon Escape 2024 is the shakiest). Sarbo can correct them.
 - Raw originals sit untracked in the repo root (`Gada Electronics/`, `Match master/`, `One Bit Kill.png`, `jaipurgamejam.jpg`); `media-src/` holds the copies the build uses.
+
+---
+
+## Deploy notes
+- Every push to `master` builds on GitHub (Node 24 + ffmpeg) and publishes `dist/` to Pages. Check the repo's Actions tab if a push doesn't show up.
+- The old 2024 Maze WebGL repo was renamed to `maze`, so it's served at `sarbo-m24.github.io/maze/`. It still has a stray `master` branch (a portfolio copy pushed there by mistake); it's safe to delete.
+- No custom domain yet. When one is bought: add it in Settings → Pages, then update `site.json → siteUrl`.
 
 ---
 
