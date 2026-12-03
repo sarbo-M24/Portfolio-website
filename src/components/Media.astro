@@ -1,8 +1,9 @@
 ---
 /**
- * Card media slot. Priority: video loop (ASCII canvas → real video on hover/focus/tap),
- * then dithered poster, then an ASCII "no signal" placeholder.
- * Fixed 16:9 box so nothing shifts while media loads (CLS).
+ * Card media slot. At rest: the dithered poster, nothing moving.
+ * With a video loop or slides: hover/focus/tap switches to full color (src/scripts/hover-media.ts).
+ * No media at all: an ASCII "no signal" placeholder.
+ * Fixed aspect box (16:9 by default) so nothing shifts while media loads (CLS).
  */
 import { image, video } from '../lib/media';
 
@@ -12,10 +13,21 @@ interface Props {
   alt: string;
   /** true for media above the fold: eager poster, no lazy loading */
   eager?: boolean;
+  /** CSS aspect-ratio of the slot, e.g. "4 / 3" */
+  ratio?: string;
+  /** text shown in the empty-state placeholder */
+  placeholder?: string;
+  /** show the image in full color instead of the 1-bit dither (stills only) */
+  color?: boolean;
+  /** media-src filenames shown in color as a slideshow on hover/focus/tap */
+  slides?: string[];
 }
-const { poster, loop, alt, eager = false } = Astro.props;
+const { poster, loop, alt, eager = false, ratio = '16 / 9', placeholder = 'NO SIGNAL', color = false, slides = [] } = Astro.props;
 const vid = video(loop);
-const img = vid ? undefined : image(poster);
+const dithered = vid ? undefined : image(poster);
+const slideSrcs = vid ? [] : slides.map((f) => image(f)?.color?.src).filter((s): s is string => !!s);
+const img = color && dithered?.color ? dithered.color : dithered;
+const isColor = img !== dithered;
 const altText = alt === 'TODO' ? '' : alt;
 
 // Static noise pattern for the empty state, deterministic so builds are stable.
@@ -27,10 +39,10 @@ const noise = Array.from({ length: 18 }, () =>
 ).join('\n');
 ---
 
-<div class="media">
+<div class="media" style={`aspect-ratio:${ratio}`}>
   {
     vid ? (
-      <div class="media__live" data-ascii-media tabindex="0" role="group" aria-label={altText ? `Gameplay loop: ${altText}` : 'Gameplay loop'}>
+      <div class="media__live" data-hover-media tabindex="0" role="group" aria-label={`${altText || 'Gameplay clip'}. Hover, focus or tap to play.`}>
         <img
           class="media__poster"
           src={vid.poster}
@@ -47,17 +59,36 @@ const noise = Array.from({ length: 18 }, () =>
           playsinline
           preload="none"
           aria-hidden="true"
-          poster={vid.poster}
+          poster={vid.colorPoster}
           width={vid.width}
           height={vid.height}
           data-webm={vid.webm}
           data-mp4={vid.mp4}
         />
-        <canvas class="media__ascii" aria-hidden="true" />
+      </div>
+    ) : img && slideSrcs.length ? (
+      <div
+        class="media__live"
+        data-hover-media
+        data-slides={JSON.stringify(slideSrcs)}
+        tabindex="0"
+        role="group"
+        aria-label={`${altText}. Hover, focus or tap for a slideshow of the deck.`}
+      >
+        <img
+          class="media__poster"
+          src={img.src}
+          alt={altText}
+          width={img.width}
+          height={img.height}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+        <div class="media__slides" aria-hidden="true" />
       </div>
     ) : img ? (
       <img
-        class="media__poster"
+        class:list={['media__poster', { 'media__poster--color': isColor }]}
         src={img.src}
         alt={altText}
         width={img.width}
@@ -68,7 +99,7 @@ const noise = Array.from({ length: 18 }, () =>
     ) : (
       <div class="media__empty" aria-hidden="true">
         <pre class="glyph">{noise}</pre>
-        <span class="media__empty-label glyph">[ NO SIGNAL ]</span>
+        <span class="media__empty-label glyph">[ {placeholder} ]</span>
       </div>
     )
   }
@@ -82,10 +113,6 @@ const noise = Array.from({ length: 18 }, () =>
     background: var(--bg);
     outline: 1px solid var(--fg);
   }
-  /* CRT fisheye on the screen contents (not the panel, so its 1px border isn't clipped) */
-  .media > * {
-    filter: url(#crt-bulge);
-  }
   .media__live {
     position: absolute;
     inset: 0;
@@ -96,26 +123,32 @@ const noise = Array.from({ length: 18 }, () =>
   }
   .media__poster,
   .media__video,
-  .media__ascii {
+  .media__slides,
+  .media__live :global(.media__slide) {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
-  .media__video {
+  /* color photos are real photos: smooth scaling, not chunky pixels */
+  .media__poster--color {
+    image-rendering: auto;
+  }
+  /* color layers sit over the dithered poster, hidden until the card is switched on */
+  .media__video,
+  .media__live :global(.media__slide) {
     opacity: 0;
     transition: opacity var(--dur) var(--ease);
+    image-rendering: auto;
   }
-  .media__ascii {
-    opacity: 0;
-    transition: opacity var(--dur) var(--ease);
-    image-rendering: pixelated;
+  /* states set by src/scripts/hover-media.ts */
+  .media__live.is-on .media__video,
+  .media__live.is-on :global(.media__slide.is-shown) { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .media__video,
+    .media__live :global(.media__slide) { transition: none; }
   }
-  /* states set by src/scripts/ascii-media.ts */
-  .media__live.is-ascii .media__ascii { opacity: 1; }
-  .media__live.is-real .media__video { opacity: 1; }
-  .media__live.is-real .media__ascii { opacity: 0; }
 
   .media__empty {
     position: absolute;

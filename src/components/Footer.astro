@@ -54,9 +54,9 @@ const signArt = glyphSvg(
       <div>
         <dt>Links</dt>
         <dd class="footer__links">
-          <AsciiButton label="LinkedIn" href={isReal(p.links.linkedin) ? p.links.linkedin : undefined} external />
-          <AsciiButton label="Itch" href={isReal(p.links.itch) ? p.links.itch : undefined} external />
-          <AsciiButton label="Resume.pdf" href={isReal(p.links.resume) ? p.links.resume : undefined} />
+          <AsciiButton icon="linkedin" label="LinkedIn" href={isReal(p.links.linkedin) ? p.links.linkedin : undefined} external />
+          <AsciiButton icon="itch" label="Itch" href={isReal(p.links.itch) ? p.links.itch : undefined} external />
+          <AsciiButton icon="resume" label="Resume.pdf" href={isReal(p.links.resume) ? p.links.resume : undefined} />
         </dd>
       </div>
       <div>
@@ -122,16 +122,18 @@ const signArt = glyphSvg(
     overflow-wrap: anywhere;
   }
   .copy {
-    background: none;
+    background: var(--signal);
     border: 0;
-    color: inherit;
+    color: var(--ink);
     cursor: pointer;
     line-height: var(--lh);
     text-transform: uppercase;
   }
-  .copy:hover {
-    background: var(--signal);
-    color: var(--ink);
+  /* same as AsciiButton: accent at rest, inverted on hover/focus */
+  .copy:hover,
+  .copy:focus-visible {
+    background: var(--ink);
+    color: var(--signal);
   }
   .footer__signoff {
     margin-top: var(--y1);

@@ -3,48 +3,73 @@
     "slug": "gada-electronics",
     "category": "breakdown",
     "title": "Gada Electronics",
-    "hook": "F2P game breakdown.",
+    "hook": "Game breakdown and competitor analysis, with what the players are saying.",
     "status": "Breakdown",
-    "role": "TODO",
-    "team": "TODO",
-    "duration": "TODO",
-    "engine": "TODO",
-    "platform": "TODO",
-    "bullets": ["TODO"],
-    "links": { "breakdown": "https://canva.link/d7x6fejoy29n3wx" },
-    "media": { "poster": "TODO", "loop": "TODO", "alt": "TODO" },
+    "bullets": [],
+    "links": {
+      "breakdown": "https://canva.link/d7x6fejoy29n3wx"
+    },
+    "media": {
+      "poster": "gada-electronics.png",
+      "loop": "TODO",
+      "alt": "Title slide of the Gada Electronics game breakdown deck, with the game icon",
+      "slides": [
+        "gada-electronics-slide-01.jpg",
+        "gada-electronics-slide-06.jpg",
+        "gada-electronics-slide-08.jpg",
+        "gada-electronics-slide-11.jpg"
+      ]
+    },
     "hasPage": false
   },
   {
     "slug": "match-masters",
     "category": "breakdown",
     "title": "Match Masters",
-    "hook": "F2P game breakdown.",
+    "hook": "Highly in-depth economy and monetisation breakdown (123 pages).",
     "status": "Breakdown",
-    "role": "TODO",
-    "team": "TODO",
-    "duration": "TODO",
-    "engine": "TODO",
-    "platform": "TODO",
-    "bullets": ["TODO"],
-    "links": { "breakdown": "https://canva.link/p1vakh13jugiml5" },
-    "media": { "poster": "TODO", "loop": "TODO", "alt": "TODO" },
+    "bullets": [
+      {
+        "text": "In-depth booster economy breakdown",
+        "href": "https://canva.link/br857bh1fn6iwwz"
+      }
+    ],
+    "links": {
+      "breakdown": "https://canva.link/14m24f9qtkt7x6b"
+    },
+    "media": {
+      "poster": "match-masters.jpg",
+      "loop": "TODO",
+      "alt": "Title slide of the Match Masters free-to-play breakdown, with the game's key art of two cartoon characters",
+      "slides": [
+        "match-masters-slide-07.jpg",
+        "match-masters-slide-17.jpg",
+        "match-masters-slide-51.jpg",
+        "match-masters-slide-95.jpg"
+      ]
+    },
     "hasPage": false
   },
   {
     "slug": "crumble-chess",
     "category": "live",
     "title": "Crumble Chess",
-    "hook": "Play Store puzzle game. TODO",
+    "hook": "Chess puzzle game with a twist.",
     "status": "Closed beta",
     "role": "Developer & Designer",
-    "team": "TODO",
-    "duration": "TODO",
-    "engine": "TODO",
+    "team": 1,
+    "duration": "1 month",
+    "engine": "Unity · Firebase · Cloudflare",
     "platform": "Android",
-    "bullets": ["TODO"],
+    "bullets": [
+      "Running live ops."
+    ],
     "links": {},
-    "media": { "poster": "TODO", "loop": "TODO", "alt": "TODO" },
+    "media": {
+      "poster": "crumble-chess.png",
+      "loop": "TODO",
+      "alt": "Banner art of grinning, ghostly white chess pieces led by a crowned king"
+    },
     "hasPage": false
   },
   {
@@ -54,8 +79,8 @@
     "hook": "1-bit top-down roguelike boomer shooter.",
     "status": "In development",
     "role": "Developer & Designer",
-    "team": "TODO",
-    "duration": "TODO",
+    "team": 2,
+    "duration": "6 months",
     "engine": "Unity",
     "platform": "PC",
     "bullets": [
@@ -63,8 +88,14 @@
       "Designed enemies and difficulty.",
       "Wrote the procedural dungeon generator."
     ],
-    "links": { "store": "https://store.steampowered.com/app/5331250/One_Bit_Kill/" },
-    "media": { "poster": "TODO", "loop": "TODO", "alt": "TODO" },
+    "links": {
+      "store": "https://store.steampowered.com/app/5331250/One_Bit_Kill/"
+    },
+    "media": {
+      "poster": "one-bit-kill.png",
+      "loop": "one-bit-kill.mp4",
+      "alt": "One Bit Kill gameplay: the player's ship fighting off an endless horde of enemies in a blood-red arena"
+    },
     "hasPage": false
   }
 ]

@@ -10,7 +10,7 @@ import AsciiFrame from '../../components/AsciiFrame.astro';
 import AsciiDivider from '../../components/AsciiDivider.astro';
 import AsciiButton from '../../components/AsciiButton.astro';
 import Media from '../../components/Media.astro';
-import AsciiMediaScript from '../../components/AsciiMediaScript.astro';
+import HoverMediaScript from '../../components/HoverMediaScript.astro';
 import { getSite, isReal, storeLabel, teamLabel } from '../../lib/data';
 import { video } from '../../lib/media';
 
@@ -22,15 +22,18 @@ export const getStaticPaths = (async () => {
 const { item } = Astro.props;
 const site = await getSite();
 const cs = item.caseStudy;
-const hasVideo = !!video(item.media.loop);
-const meta = [
-  ['Role', item.role],
-  ['Team', teamLabel(item.team)],
-  ['Duration', item.duration],
-  ['Engine', item.engine],
-  ['Platform', item.platform],
-  ['Status', item.status],
-] as const;
+const hasHoverMedia = !!video(item.media.loop) || !!item.media.slides?.length;
+type MetaRow = [label: string, value: string | undefined];
+const meta = (
+  [
+    ['Role', item.role],
+    ['Team', item.team === undefined ? undefined : teamLabel(item.team)],
+    ['Duration', item.duration],
+    ['Engine', item.engine],
+    ['Platform', item.platform],
+    ['Status', item.status],
+  ] satisfies MetaRow[] as MetaRow[]
+).filter((m): m is [string, string] => m[1] !== undefined);
 ---
 
 <Base title={`${item.title} · ${site.meta.title}`} description={item.hook} noindex={!item.hasPage}>
@@ -55,7 +58,7 @@ const meta = [
     </header>
 
     <AsciiFrame class="cs__media">
-      <Media poster={item.media.poster} loop={item.media.loop} alt={item.media.alt} eager />
+      <Media poster={item.media.poster} loop={item.media.loop} slides={item.media.slides} alt={item.media.alt} eager />
     </AsciiFrame>
 
     <section aria-labelledby="s-overview">
@@ -117,7 +120,7 @@ const meta = [
       <p><span class="todo">TODO</span></p>
     </section>
   </article>
-  {hasVideo && <AsciiMediaScript />}
+  {hasHoverMedia && <HoverMediaScript />}
 </Base>
 
 <style>

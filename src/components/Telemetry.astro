@@ -1,0 +1,208 @@
+---
+/**
+ * Game-style telemetry HUD, fixed top-right: FPS + sparkline, frame time, cursor, viewport,
+ * scroll depth, current zone (section), inputs, uptime and page load time. All values are real.
+ *
+ * Placement: starts collapsed to a [+ HUD] tab on every screen (the open panel is ~190px and
+ * would cover content below ~1600px). Opening/closing is remembered. Hidden on phones/touch
+ * and in print.
+ *
+ * a11y: the readout is decorative live data (aria-hidden; a screen reader announcing numbers
+ * 10x a second would be noise). The toggle is a real button, and collapsing it is the
+ * WCAG 2.2.2 "hide" control for auto-updating content. Reduced motion: updates once a second. The rAF loop only runs while the panel is open.
+ */
+import AsciiFrame from './AsciiFrame.astro';
+---
+
+<aside class="hud" data-hud data-open="false" aria-label="Telemetry" hidden>
+  <button type="button" class="hud__toggle glyph" aria-expanded="false" aria-controls="hud-panel">
+    <span class="hud__when-closed">[+ HUD]</span><span class="hud__when-open" aria-hidden="true">[–]</span>
+    <span class="sr-only hud__when-open">Hide telemetry</span>
+  </button>
+  <div id="hud-panel" class="hud__panel">
+    <AsciiFrame label="TELEMETRY">
+      <div aria-hidden="true">
+        <pre class="hud__out glyph" data-hud-top></pre>
+        <svg class="hud__spark" viewBox="0 0 160 16" width="160" height="16" shape-rendering="crispEdges" data-hud-spark>
+          {Array.from({ length: 20 }, (_, i) => <rect x={i * 8} y="16" width="7" height="0" fill="currentColor" />)}
+        </svg>
+        <pre class="hud__out glyph" data-hud-rest></pre>
+      </div>
+    </AsciiFrame>
+  </div>
+</aside>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-hud]');
+  const btn = root?.querySelector<HTMLButtonElement>('.hud__toggle');
+  const top = root?.querySelector<HTMLElement>('[data-hud-top]');
+  const out = root?.querySelector<HTMLElement>('[data-hud-rest]');
+  const bars = root ? [...root.querySelectorAll<SVGRectElement>('[data-hud-spark] rect')] : [];
+
+  if (root && btn && top && out) {
+    const W = 20; // characters per line
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const DRAW_MS = reduce ? 1000 : 100;
+    const zones: [string, string][] = [
+      ['.hero', 'START'],
+      ['#work', '01 WORK'],
+      ['.band', 'BONUS'],
+      ['#index', '02 INDEX'],
+      ['#contact', '03 CONTACT'],
+    ];
+    const zoneEls = zones
+      .map(([sel, name]) => [document.querySelector<HTMLElement>(sel), name] as const)
+      .filter((z): z is [HTMLElement, string] => !!z[0]);
+
+    let x = -1, y = -1, inputs = 0;
+    let frames = 0, winStart = 0, prev = 0, lastDraw = 0, raf = 0;
+    let fps = 0, ft = 0, peak = 60;
+    const hist: number[] = [];
+    const t0 = performance.now();
+
+    addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; }, { passive: true });
+    addEventListener('pointerdown', () => inputs++, { passive: true });
+    addEventListener('keydown', () => inputs++);
+
+    const row = (label: string, value: string) => label + value.padStart(W - label.length);
+    const pad = (n: number, w: number) => String(Math.max(0, Math.round(n))).padStart(w, '0');
+
+    function loadMs() {
+      const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+      const t = nav?.domContentLoadedEventEnd ?? 0;
+      return t > 0 ? `${Math.round(t)} MS` : '--';
+    }
+
+    function zone() {
+      const mid = innerHeight / 2;
+      let name = zoneEls[0]?.[1] ?? '--';
+      for (const [el, n] of zoneEls) if (el.getBoundingClientRect().top <= mid) name = n;
+      return name;
+    }
+
+    function draw() {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const depth = max > 0 ? (scrollY / max) * 100 : 0;
+      const up = Math.floor((performance.now() - t0) / 1000);
+      // sparkline: newest sample on the right, bar height = fps relative to the best seen
+      const off = bars.length - hist.length;
+      bars.forEach((b, i) => {
+        const f = hist[i - off];
+        const h = f === undefined ? 0 : Math.max(1, Math.round((f / peak) * 14));
+        b.setAttribute('y', String(16 - h));
+        b.setAttribute('height', String(h));
+      });
+      top!.textContent = row('FPS', fps ? String(fps) : '--');
+      out!.textContent = [
+        row('FRAME', ft ? `${ft.toFixed(1)} MS` : '--'),
+        row('CURSOR', x < 0 ? '----,----' : `${pad(x, 4)},${pad(y, 4)}`),
+        row('VIEW', `${innerWidth}x${innerHeight}`),
+        row('DEPTH', `${pad(depth, 3)}%`),
+        row('ZONE', zone()),
+        row('INPUTS', pad(inputs, 4)),
+        row('UPTIME', `${pad(Math.floor(up / 60), 2)}:${pad(up % 60, 2)}`),
+        row('LOAD', loadMs()),
+      ].join('\n');
+    }
+
+    function tick(now: number) {
+      frames++;
+      if (prev) ft = ft ? ft * 0.9 + (now - prev) * 0.1 : now - prev; // smoothed frame time
+      prev = now;
+      if (now - winStart >= 500) {
+        fps = Math.round((frames * 1000) / (now - winStart));
+        peak = Math.max(peak, fps);
+        hist.push(fps);
+        if (hist.length > W) hist.shift();
+        frames = 0;
+        winStart = now;
+      }
+      if (now - lastDraw >= DRAW_MS) {
+        lastDraw = now;
+        draw();
+      }
+      raf = requestAnimationFrame(tick);
+    }
+
+    function setOpen(open: boolean, remember = false) {
+      root!.dataset.open = String(open);
+      btn!.setAttribute('aria-expanded', String(open));
+      cancelAnimationFrame(raf);
+      if (open) {
+        frames = 0; prev = 0; winStart = performance.now();
+        draw();
+        raf = requestAnimationFrame(tick);
+      }
+      if (remember) {
+        try { localStorage.setItem('hud', open ? '1' : '0'); } catch {}
+      }
+    }
+
+    let saved: string | null = null;
+    try { saved = localStorage.getItem('hud'); } catch {}
+    setOpen(saved === '1'); // collapsed by default (Sarbo's call); opening is remembered
+    btn.addEventListener('click', () => setOpen(root.dataset.open !== 'true', true));
+    root.hidden = false;
+  }
+</script>
+
+<style>
+  .hud {
+    position: fixed;
+    top: calc(var(--y2) + 8px); /* clears the top bar */
+    right: 8px;
+    z-index: 40; /* under the CRT scanlines, so it reads as part of the same screen */
+    display: grid;
+    justify-items: end;
+    color: var(--fg);
+  }
+  .hud[hidden] { display: none; } /* no JS: nothing to show */
+  /* desktop pointer only: no cursor on touch, and no room on phones */
+  @media (max-width: 63.99rem), (hover: none), print {
+    .hud { display: none; }
+  }
+  .hud__toggle {
+    border: 0;
+    background: var(--bg);
+    color: var(--fg);
+    cursor: pointer;
+    line-height: var(--lh);
+    padding: 0;
+    text-transform: uppercase;
+  }
+  .hud__toggle:hover,
+  .hud__toggle:focus-visible {
+    background: var(--signal);
+    color: var(--ink);
+  }
+  /* open: the [–] sits over the frame's top-right edge */
+  .hud[data-open='true'] .hud__toggle {
+    position: absolute;
+    top: 0;
+    right: 16px;
+    z-index: 1;
+    line-height: 16px;
+  }
+  .hud[data-open='true'] .hud__when-closed,
+  .hud[data-open='false'] .hud__when-open,
+  .hud[data-open='false'] .hud__panel {
+    display: none;
+  }
+  .hud__panel {
+    background: var(--bg);
+  }
+  .hud__panel :global(.frame__body) {
+    padding: 4px 8px;
+  }
+  .hud__spark {
+    display: block;
+    margin-block: 2px;
+  }
+  .hud__out {
+    margin: 0;
+    width: 20ch; /* VGA cells are 8px = 0.5em; ch matches the glyph advance */
+    line-height: 16px;
+    white-space: pre;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

@@ -1,0 +1,157 @@
+---
+/**
+ * Set dressing: a window with spinning ASCII shapes (donut, then teapot, taking turns).
+ * The first frame is rendered at build time, so without JS (or with reduced motion)
+ * it's a still donut, never empty.
+ * Runs continuously, so it has a pause button (WCAG 2.2.2) and stops when offscreen.
+ */
+import AsciiFrame from './AsciiFrame.astro';
+import { donutFrame, shapes, DONUT_W, DONUT_H } from '../lib/donut';
+
+interface Props {
+  class?: string;
+}
+const { class: cls = '' } = Astro.props;
+const A0 = 1.0, B0 = 0.6;
+const first = donutFrame(A0, B0);
+// the name slot is as wide as the longest name, so switching shapes never resizes the window
+const nameCh = Math.max(...shapes().map((s) => s.name.length));
+---
+
+<figure class:list={['donut', cls]} data-donut data-a={A0} data-b={B0}>
+  <AsciiFrame label="DONUT.EXE">
+    <pre class="donut__art glyph crt-bulge" aria-hidden="true" style={`--cols:${DONUT_W};--rows:${DONUT_H}`}>{first}</pre>
+  </AsciiFrame>
+  <figcaption class="donut__cap glyph">
+    <span class="donut__pick">
+      <button type="button" class="donut__btn donut__arrow glyph" data-step="-1" aria-label="Previous shape" hidden>◄</button>
+      <span class="donut__label">ASCII <span class="donut__name" style={`--name-ch:${nameCh}`}>DONUT</span></span>
+      <button type="button" class="donut__btn donut__arrow glyph" data-step="1" aria-label="Next shape" hidden>►</button>
+    </span>
+    <button type="button" class="donut__btn donut__pause glyph" aria-pressed="false" hidden>[ PAUSE ]</button>
+  </figcaption>
+</figure>
+
+<script>
+  import { shapes, shapeFrame } from '../lib/donut';
+
+  const root = document.querySelector<HTMLElement>('[data-donut]');
+  const art = root?.querySelector<HTMLElement>('.donut__art');
+  const pause = root?.querySelector<HTMLButtonElement>('.donut__pause');
+  const nameEl = root?.querySelector<HTMLElement>('.donut__name');
+  const arrows = root ? [...root.querySelectorAll<HTMLButtonElement>('.donut__arrow')] : [];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (root && art && pause && nameEl) {
+    let A = Number(root.dataset.a), B = Number(root.dataset.b);
+    let paused = false, visible = false, raf = 0, last = 0;
+    const FRAME_MS = 1000 / 20; // 20 fps reads as smooth for ASCII and keeps CPU low
+    const SHAPE_MS = 8000; // each shape gets 8 s of running time, then the next one
+    const list = shapes();
+    let shape = 0, shown = 0;
+
+    const render = () => { art.textContent = shapeFrame(list[shape], A, B); };
+    const pick = (i: number) => {
+      shape = (i + list.length) % list.length;
+      shown = 0; // a manual pick gets its full 8 s before auto-advancing
+      nameEl.textContent = list[shape].name.toUpperCase();
+      render(); // immediately, even when paused or with reduced motion
+    };
+
+    const tick = (t: number) => {
+      raf = requestAnimationFrame(tick);
+      if (t - last < FRAME_MS) return;
+      const dt = Math.min(t - last, 100) / 1000;
+      last = t;
+      A += 1.6 * dt;
+      B += 0.8 * dt;
+      shown += dt * 1000;
+      if (shown >= SHAPE_MS) pick(shape + 1);
+      else render();
+    };
+    const sync = () => {
+      const run = visible && !paused && !reduce.matches;
+      if (run && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+      if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
+    };
+
+    // arrows work everywhere JS runs, including reduced motion (they swap the still frame)
+    for (const a of arrows) {
+      a.hidden = false;
+      a.addEventListener('click', () => pick(shape + Number(a.dataset.step)));
+    }
+
+    pause.hidden = reduce.matches;
+    pause.addEventListener('click', () => {
+      paused = !paused;
+      pause.setAttribute('aria-pressed', String(paused));
+      pause.textContent = paused ? '[ PLAY ]' : '[ PAUSE ]';
+      pause.setAttribute('aria-label', paused ? 'Play shape animation' : 'Pause shape animation');
+      sync();
+    });
+    pause.setAttribute('aria-label', 'Pause shape animation');
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(root);
+    reduce.addEventListener('change', () => { pause.hidden = reduce.matches; sync(); });
+  }
+</script>
+
+<style>
+  .donut {
+    margin: 0;
+    width: fit-content;
+    user-select: none;
+  }
+  .donut :global(.frame__body) {
+    padding: var(--y-half) 8px;
+  }
+  .donut__art {
+    margin: 0;
+    /* fixed box (cols x rows cells): text changes every frame but never moves layout */
+    width: calc(var(--cols) * 8px);
+    height: calc(var(--rows) * 16px);
+    line-height: 16px;
+    overflow: hidden;
+    contain: strict;
+  }
+  .donut__cap {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px; /* one VGA cell, so the caption (and the window) stay on the 8px grid */
+    margin-top: 8px;
+    text-transform: uppercase;
+    font-size: var(--glyph-1x);
+    line-height: var(--lh);
+    white-space: nowrap;
+  }
+  .donut__pick {
+    display: flex;
+    align-items: baseline;
+  }
+  .donut__label {
+    opacity: 0.72;
+  }
+  .donut__name {
+    display: inline-block;
+    min-width: calc(var(--name-ch) * 8px); /* VGA cells are 8px wide */
+  }
+  /* arrows: 24px wide hit targets (WCAG 2.5.8) for a single 8px glyph */
+  .donut__arrow {
+    min-width: 24px;
+    padding: 0;
+  }
+  .donut__btn {
+    background: none;
+    border: 0;
+    padding: 0 4px;
+    color: inherit;
+    font-size: var(--glyph-1x);
+    cursor: pointer;
+  }
+  /* plain text at rest; accent only on hover/focus, like every other link */
+  .donut__btn:hover,
+  .donut__btn:focus-visible {
+    background: var(--signal);
+    color: var(--ink);
+  }
+</style>

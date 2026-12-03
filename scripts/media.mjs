@@ -1,7 +1,9 @@
 // Media pipeline (Phase 4). Reads media-src/, writes public/media/ + src/data/media.generated.json.
 //
-//   images (png/jpg/webp/gif) → resized, 1-bit Atkinson-dithered PNG in --ink / --paper
-//   videos (mp4/mov/webm/mkv) → muted webm (VP9) + mp4 (H.264) loops, ≤ 8 s, plus a dithered poster
+//   images (png/jpg/webp/gif) → resized, 1-bit Atkinson-dithered PNG in --ink / --paper,
+//                               plus a color WebP for slots that opt out of the dither
+//   videos (mp4/mov/webm/mkv) → muted webm (VP9) + mp4 (H.264) loops, ≤ 10 s, plus a dithered poster
+//                               and a color poster (shown under the video while it starts, and for reduced motion)
 //
 // Outputs are cached: a file is only re-encoded when its source is newer.
 // Files starting with "_" are dev-only test media and are skipped with --prod.
@@ -16,8 +18,9 @@ const MANIFEST = 'src/data/media.generated.json';
 const PROD = process.argv.includes('--prod');
 
 const IMAGE_W = 480; // dithered output width; displayed with image-rendering: pixelated
+const COLOR_W = 960; // color version (for photos shown in color): 2x the ~420px slot for retina
 const VIDEO_W = 480;
-const VIDEO_MAX_S = 8;
+const VIDEO_MAX_S = 10; // Sarbo picked 10 s for One Bit Kill (2026-12-03)
 const VIDEO_FPS = 24;
 const BUDGET = 1.5 * 1024 * 1024;
 
@@ -91,13 +94,15 @@ async function encodeVideo(src, base) {
   const mp4 = path.join(OUT, `${base}.mp4`);
   const posterRaw = path.join(OUT, `${base}.poster-src.png`);
   const poster = path.join(OUT, `${base}.poster.png`);
+  const colorPoster = path.join(OUT, `${base}.poster.webp`);
   const vf = `fps=${VIDEO_FPS},scale=${VIDEO_W}:-2:flags=lanczos`;
-  if (await newer(src, webm, mp4, poster)) {
+  if (await newer(src, webm, mp4, poster, colorPoster)) {
     console.log(`  encoding ${path.basename(src)} …`);
     ff(['-i', src, '-t', `${VIDEO_MAX_S}`, '-an', '-vf', vf, '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '42', '-row-mt', '1', '-deadline', 'good', webm]);
     ff(['-i', src, '-t', `${VIDEO_MAX_S}`, '-an', '-vf', vf, '-c:v', 'libx264', '-preset', 'slow', '-crf', '30', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4]);
     ff(['-ss', '0.5', '-i', src, '-frames:v', '1', '-vf', `scale=${VIDEO_W}:-2`, posterRaw]);
     await dither(posterRaw, poster);
+    await sharp(posterRaw).webp({ quality: 80 }).toFile(colorPoster);
     await rm(posterRaw);
   }
   for (const f of [webm, mp4]) {
@@ -110,6 +115,7 @@ async function encodeVideo(src, base) {
     webm: `/media/${base}.webm`,
     mp4: `/media/${base}.mp4`,
     poster: `/media/${base}.poster.png`,
+    colorPoster: `/media/${base}.poster.webp`,
     width: meta.width,
     height: meta.height,
   };
@@ -130,20 +136,32 @@ for (const file of files) {
 
   if (IMG.has(ext)) {
     const out = path.join(OUT, `${base}.png`);
+    const colorOut = path.join(OUT, `${base}.color.webp`);
     if (await newer(src, out)) {
       console.log(`  dithering ${file}`);
       await dither(src, out);
     }
+    if (await newer(src, colorOut)) {
+      await sharp(src).resize({ width: COLOR_W, withoutEnlargement: true }).webp({ quality: 78 }).toFile(colorOut);
+    }
     const m = await sharp(out).metadata();
-    manifest[file] = { kind: 'image', src: `/media/${base}.png`, width: m.width, height: m.height };
+    const c = await sharp(colorOut).metadata();
+    manifest[file] = {
+      kind: 'image',
+      src: `/media/${base}.png`,
+      width: m.width,
+      height: m.height,
+      color: { src: `/media/${base}.color.webp`, width: c.width, height: c.height },
+    };
     keep.add(`${base}.png`);
+    keep.add(`${base}.color.webp`);
   } else if (VID.has(ext)) {
     if (!hasFfmpeg) {
       console.warn(`  ⚠ ffmpeg not found on PATH, skipping ${file}`);
       continue;
     }
     manifest[file] = await encodeVideo(src, base);
-    for (const s of ['.webm', '.mp4', '.poster.png']) keep.add(base + s);
+    for (const s of ['.webm', '.mp4', '.poster.png', '.poster.webp']) keep.add(base + s);
   }
 }
 

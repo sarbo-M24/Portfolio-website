@@ -4,9 +4,15 @@
   "date": "Jan 2026",
   "game": "Spicy Vendor",
   "summary": "24-hr UI resource-mgmt game",
+  "prize": "INR 1,00,000",
   "role": "Developer & Designer",
   "team": 2,
   "studio": "Eldermonk Interactive",
+  "photo": {
+    "src": "jaipur-gamejam.jpg",
+    "alt": "Three people on stage holding the GameJam Jaipur 2026 first-place check for 1,00,000 rupees",
+    "color": true
+  },
   "links": {
     "play": "https://xxsarboxx.itch.io/spicy-vendor",
     "article": "https://respawn.outlookindia.com/gaming/gaming-originals/game-jam-jaipur-2026-winners-show-how-devs-think-under-pressure"

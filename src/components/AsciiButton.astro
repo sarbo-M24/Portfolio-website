@@ -3,15 +3,23 @@
  * [ LABEL ] link. Brackets are aria-hidden so screen readers hear only the label.
  * With no href it renders as inert text (for links that are still TODO).
  */
+import { ICONS, type IconName } from '../lib/icons';
+
 interface Props {
   href?: string;
+  /** pixel-art icon drawn before the label, on the font's pixel grid */
+  icon?: IconName;
   label: string;
   external?: boolean;
   download?: boolean;
   class?: string;
+  /** lg = 2x bitmap size (32px), the only larger size where the VGA font stays crisp */
+  size?: 'md' | 'lg';
   [attr: string]: unknown;
 }
-const { href, label, external = false, download = false, class: cls = '', ...rest } = Astro.props;
+const { href, icon, label, external = false, download = false, class: base = '', size = 'md', ...rest } = Astro.props;
+const ic = icon ? ICONS[icon] : undefined;
+const cls = size === 'lg' ? `${base} btn--lg` : base;
 // A custom aria-label replaces the visible text, so keep the new-tab hint in it.
 if (external && typeof rest['aria-label'] === 'string') rest['aria-label'] += ' (opens in a new tab)';
 ---
@@ -26,6 +34,11 @@ if (external && typeof rest['aria-label'] === 'string') rest['aria-label'] += ' 
       {...rest}
     >
       <span class="btn__l" aria-hidden="true">[ </span>
+      {ic && (
+        <svg class="btn__icon" aria-hidden="true" viewBox={`0 0 ${ic.w} ${ic.h}`} style={`width:${ic.w / 16}em;height:${ic.h / 16}em`} shape-rendering="crispEdges">
+          <path fill="currentColor" d={ic.d} />
+        </svg>
+      )}
       {label}
       {external && <span class="sr-only"> (opens in a new tab)</span>}
       <span class="btn__r" aria-hidden="true"> ]</span>
@@ -33,6 +46,11 @@ if (external && typeof rest['aria-label'] === 'string') rest['aria-label'] += ' 
   ) : (
     <span class:list={['btn', 'btn--off', cls]} title="Link not set yet (TODO)" {...rest}>
       <span class="btn__l" aria-hidden="true">[ </span>
+      {ic && (
+        <svg class="btn__icon" aria-hidden="true" viewBox={`0 0 ${ic.w} ${ic.h}`} style={`width:${ic.w / 16}em;height:${ic.h / 16}em`} shape-rendering="crispEdges">
+          <path fill="currentColor" d={ic.d} />
+        </svg>
+      )}
       {label}
       <span class="btn__r" aria-hidden="true"> ]</span>
     </span>
@@ -50,13 +68,30 @@ if (external && typeof rest['aria-label'] === 'string') rest['aria-label'] += ' 
     white-space: nowrap;
     padding-inline: 0;
   }
-  a.btn:hover,
-  a.btn:focus-visible {
+  /* Icon pixels = font pixels (1/16 em). Its bottom row is the cap bottom, so it sits on
+     the baseline; one glyph cell (0.5em) of space before the label. */
+  .btn__icon {
+    display: inline-block;
+    vertical-align: baseline;
+    margin-right: 0.5em;
+  }
+  .btn--lg {
+    font-size: var(--glyph-2x);
+    line-height: var(--glyph-2x);
+  }
+  /* Live buttons rest as an accent block (ink on signal, 5.3:1) and invert on
+     hover/focus (signal on ink, same pair, same contrast) on both dark and light blocks. */
+  a.btn {
     background: var(--signal);
     color: var(--ink);
   }
+  a.btn:hover,
+  a.btn:focus-visible {
+    background: var(--ink);
+    color: var(--signal);
+  }
   /* Hover/focus: the brackets snap in around the label, "[ PLAY ]" → "[PLAY]".
-     One glyph cell (8px), two pixel-y steps, transform only. */
+     One glyph cell (0.5em: 8px, or 16px on lg), two pixel-y steps, transform only. */
   .btn__l,
   .btn__r {
     display: inline-block;
@@ -65,11 +100,11 @@ if (external && typeof rest['aria-label'] === 'string') rest['aria-label'] += ' 
   }
   a.btn:hover .btn__l,
   a.btn:focus-visible .btn__l {
-    transform: translateX(8px);
+    transform: translateX(0.5em);
   }
   a.btn:hover .btn__r,
   a.btn:focus-visible .btn__r {
-    transform: translateX(-8px);
+    transform: translateX(-0.5em);
   }
   @media (prefers-reduced-motion: reduce) {
     .btn__l,

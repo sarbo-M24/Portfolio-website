@@ -28,12 +28,14 @@ const work = defineCollection({
     title: text,
     hook: text,
     status: text,
-    role: text,
-    team: count,
-    duration: text,
-    engine: text,
-    platform: text,
-    bullets: z.array(text).min(1).max(3),
+    // Optional: leave a field out and it's dropped from the card's metadata row (breakdowns skip them).
+    role: text.optional(),
+    team: count.optional(),
+    duration: text.optional(),
+    engine: text.optional(),
+    platform: text.optional(),
+    // A bullet is plain text, or { "text": "...", "href": "https://..." } to make it a link.
+    bullets: z.array(text.or(z.object({ text, href: z.url() }))).max(3).default([]),
     // Every link is optional: leave it out (or "TODO") and its button doesn't render.
     //   play      → playable build (itch, web)
     //   store     → store page; button label comes from the URL (Steam / Play Store / …)
@@ -46,7 +48,9 @@ const work = defineCollection({
     }),
     // Filenames inside media-src/. The media pipeline turns `poster` into a dithered
     // image and `loop` into webm + mp4. Leave as "TODO" until the files exist.
-    media: z.object({ poster: text, loop: text, alt: text }),
+    // At rest the card shows the dithered poster. On hover/focus/tap it plays `loop` in
+    // color, or (no loop) cycles through `slides` in color.
+    media: z.object({ poster: text, loop: text, alt: text, slides: z.array(text).optional() }),
     // false → the card doesn't link to /work/[slug] yet (Phase 6 rule).
     hasPage: z.boolean().default(false),
     caseStudy: z
@@ -86,7 +90,7 @@ const profile = defineCollection({
   schema: z.object({
     name: text,
     roleLine: text,
-    pitch: text.refine((s) => s.split(/\s+/).length <= 25, 'pitch: keep it to ~20 words'),
+    pitch: text.refine((s) => s.split(/\s+/).length <= 25, 'pitch: keep it to ~20 words').optional(),
     proof: z.array(text).length(3),
     availability: text,
     location: text,
@@ -108,9 +112,15 @@ const achievement = defineCollection({
     date: text,
     game: text,
     summary: text,
+    prize: text.optional(), // e.g. "INR 1,00,000" (the body font has no ₹ glyph)
     role: text,
     team: count,
     studio: text.optional(),
+    // Filename in media-src/ (dithered by the media pipeline). "TODO" shows a placeholder slot.
+    // color: true shows the original colors instead of the 1-bit dither.
+    photo: z
+      .object({ src: text, alt: text, color: z.boolean().default(false) })
+      .default({ src: 'TODO', alt: 'TODO', color: false }),
     links: z.object({ play: url.optional(), video: url.optional(), article: url.optional() }),
   }),
 });

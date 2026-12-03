@@ -155,8 +155,8 @@ html {
   cursor: url('/cursors/pointer.png') 5 0, pointer;
   cursor: image-set(url('/cursors/pointer.png') 1x, url('/cursors/pointer@2x.png') 2x) 5 0, pointer;
 }
-[data-ascii-media],
-[data-ascii-media] * {
+[data-hover-media],
+[data-hover-media] * {
   cursor: url('/cursors/crosshair.png') 7 7, crosshair;
   cursor: image-set(url('/cursors/crosshair.png') 1x, url('/cursors/crosshair@2x.png') 2x) 7 7, crosshair;
 }

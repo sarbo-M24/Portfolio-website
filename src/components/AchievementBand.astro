@@ -2,6 +2,7 @@
 import AsciiFrame from './AsciiFrame.astro';
 import AsciiButton from './AsciiButton.astro';
 import DitherEdge from './DitherEdge.astro';
+import Media from './Media.astro';
 import { getAchievement, isReal, teamLabel } from '../lib/data';
 
 const a = await getAchievement();
@@ -11,12 +12,14 @@ const a = await getAchievement();
 <section class="band invert" aria-labelledby="achievement-title">
   <div class="wrap">
     <AsciiFrame line="double" class="band__frame reveal">
+      <div class="band__text">
       <h2 id="achievement-title" class="band__title upper">
         <span class="band__star" aria-hidden="true">★ </span>{a.placement} · {a.event} · {a.date}
       </h2>
       <p class="band__game">
         <strong class="upper">{a.game}</strong>: {a.summary}
       </p>
+      {isReal(a.prize) && <p class="band__prize">Prize: <strong>{a.prize}</strong></p>}
       <div class="band__row">
         <p>Role: {a.role} · Team: {teamLabel(a.team)}{a.studio && ` (${a.studio})`}</p>
         <div class="band__actions">
@@ -25,6 +28,10 @@ const a = await getAchievement();
           {isReal(a.links.video) && <AsciiButton label="Video" href={a.links.video} external aria-label={`${a.game} video`} />}
         </div>
       </div>
+      </div>
+      <figure class="band__photo">
+        <Media poster={a.photo.src} alt={a.photo.alt} ratio="4 / 3" placeholder="PHOTO" color={a.photo.color} />
+      </figure>
     </AsciiFrame>
   </div>
 </section>
@@ -37,7 +44,34 @@ const a = await getAchievement();
   .band :global(.frame__body) {
     padding: var(--y1) var(--x2);
     display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--cw) * 36));
+    gap: var(--y1) var(--x4);
+    align-items: center;
+  }
+  .band__text {
+    display: grid;
     gap: var(--y-half);
+    min-width: 0;
+  }
+  .band__photo {
+    margin: 0;
+  }
+  /* Sarbo's call: the jam photo (the one real photo) gets rounded corners and a solid
+     border, an intentional exception to the square 1-bit frames everywhere else. */
+  .band__photo :global(.media) {
+    outline: none;
+    border: 3px solid var(--fg);
+    border-radius: 12px;
+  }
+  /* tablet and phone: photo goes under the text, full width */
+  @media (max-width: 63.99rem) {
+    .band :global(.frame__body) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .band__photo {
+      width: 100%;
+      max-width: calc(var(--cw) * 44); /* ~420px: a photo, not a banner */
+    }
   }
   .band__title {
     font-size: var(--glyph-2x);
@@ -56,7 +90,8 @@ const a = await getAchievement();
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0 var(--x4);
+    /* row gap: one full line between the role line and the buttons when they wrap below it */
+    gap: var(--y1) var(--x4);
   }
   .band__actions {
     display: flex;

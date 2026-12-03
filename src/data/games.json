@@ -2,10 +2,10 @@
   { "year": 2026, "title": "Spicy Vendor", "engine": "Unity", "team": 2, "role": "Developer & Designer", "context": "GameJam Jaipur · 1st", "itchUrl": "https://xxsarboxx.itch.io/spicy-vendor", "duration": "24 hr" },
   { "year": 2025, "title": "Risky Dungeon", "engine": "Unity", "team": 2, "role": "Developer & Designer", "context": "Brackeys Jam 25.2", "itchUrl": "https://xxsarboxx.itch.io/the-risky-dungeon", "duration": "1 wk" },
   { "year": 2024, "title": "It's Raining Cats and Dogs", "engine": "Godot", "team": 8, "role": "Developer & Designer", "context": "Brackeys Jam 24.2", "itchUrl": "https://xxsarboxx.itch.io/its-raining-cats-and-dogs", "duration": "1 wk" },
-  { "year": "TODO", "title": "Kitchen Chaos", "engine": "Unity", "team": 1, "role": "Developer & Designer", "context": "Tutorial follow-along", "itchUrl": "https://xxsarboxx.itch.io/kitchen-chaos-20v", "duration": "4 wk" },
-  { "year": "TODO", "title": "Neon Rush", "engine": "Unity", "team": 1, "role": "Developer & Designer", "context": "Level design study", "itchUrl": "https://xxsarboxx.itch.io/neon-rush-ea", "duration": "5 wk", "notes": "URP" },
-  { "year": "TODO", "title": "Level 256", "engine": "Unity", "team": 2, "role": "Developer & Designer", "context": "Arcade Game Jam 6.0", "itchUrl": "https://xxsarboxx.itch.io/level256", "duration": "2 days", "notes": "Custom ASCII shader" },
-  { "year": "TODO", "title": "AntiVirus", "engine": "Unity", "team": 1, "role": "Developer & Designer", "context": "CalArts course (Coursera)", "itchUrl": "https://xxsarboxx.itch.io/antivirus-web", "duration": "4 wk" },
-  { "year": "TODO", "title": "Dungeon Escape", "engine": "Unity", "team": "TODO", "role": "Developer & Designer", "context": "Passion project", "itchUrl": "https://xxsarboxx.itch.io/dungeon-escape-30v" },
-  { "year": "TODO", "title": "My First Platformer", "engine": "Unity", "team": "TODO", "role": "Developer & Designer", "context": "My first game", "itchUrl": "https://xxsarboxx.itch.io/my-first-platformer" }
+  { "year": 2024, "title": "Kitchen Chaos", "engine": "Unity", "team": 1, "role": "Developer & Designer", "context": "Tutorial follow-along", "itchUrl": "https://xxsarboxx.itch.io/kitchen-chaos-20v", "duration": "4 wk" },
+  { "year": 2024, "title": "Neon Rush", "engine": "Unity", "team": 1, "role": "Developer & Designer", "context": "Level design study", "itchUrl": "https://xxsarboxx.itch.io/neon-rush-ea", "duration": "5 wk", "notes": "URP" },
+  { "year": 2025, "title": "Level 256", "engine": "Unity", "team": 2, "role": "Developer & Designer", "context": "Arcade Game Jam 6.0", "itchUrl": "https://xxsarboxx.itch.io/level256", "duration": "2 days", "notes": "Custom ASCII shader" },
+  { "year": 2025, "title": "AntiVirus", "engine": "Unity", "team": 1, "role": "Developer & Designer", "context": "CalArts course (Coursera)", "itchUrl": "https://xxsarboxx.itch.io/antivirus-web", "duration": "4 wk" },
+  { "year": 2024, "title": "Dungeon Escape", "engine": "Unity", "team": 1, "role": "Developer & Designer", "context": "Passion project", "itchUrl": "https://xxsarboxx.itch.io/dungeon-escape-30v" },
+  { "year": 2023, "title": "My First Platformer", "engine": "Unity", "team": 1, "role": "Developer & Designer", "context": "My first game", "itchUrl": "https://xxsarboxx.itch.io/my-first-platformer" }
 ]

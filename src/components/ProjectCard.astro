@@ -16,16 +16,19 @@ const pageHref = item.hasPage ? `/work/${item.slug}/` : undefined;
 const titleId = `card-${item.slug}`;
 
 // Fixed order and format on every card so recruiters can compare at a glance.
-const meta = [
-  ['Role', item.role],
-  ['Team', teamLabel(item.team)],
-  ['Duration', item.duration],
-  ['Engine', item.engine],
-] as const;
+type MetaRow = [label: string, value: string | undefined];
+const meta = (
+  [
+    ['Role', item.role],
+    ['Team', item.team === undefined ? undefined : teamLabel(item.team)],
+    ['Duration', item.duration],
+    ['Engine', item.engine],
+  ] satisfies MetaRow[] as MetaRow[]
+).filter((m): m is [string, string] => m[1] !== undefined);
 ---
 
 <AsciiFrame as="article" class:list={['card', 'reveal', `card--${variant}`]} aria-labelledby={titleId}>
-  <Media poster={item.media.poster} loop={item.media.loop} alt={item.media.alt} />
+  <Media poster={item.media.poster} loop={item.media.loop} slides={item.media.slides} alt={item.media.alt} />
 
   <div class="card__head">
     <H class="card__title" id={titleId}>
@@ -36,23 +39,27 @@ const meta = [
 
   <p class="card__hook">{item.hook}</p>
 
-  <dl class="card__meta upper">
+  {meta.length > 0 && <dl class="card__meta upper">
     {
       meta.map(([k, v], i) => (
         <div>
           <dt class="sr-only">{k}</dt>
           <dd>
-            {i > 0 && <span aria-hidden="true">&nbsp;·&nbsp;</span>}
             {v}
+            {i < meta.length - 1 && <span aria-hidden="true">&nbsp;·&nbsp;</span>}
           </dd>
         </div>
       ))
     }
-  </dl>
+  </dl>}
 
-  <ul class="card__bullets" role="list">
-    {item.bullets.map((b) => <li>{b}</li>)}
-  </ul>
+  {item.bullets.length > 0 && (
+    <ul class="card__bullets" role="list">
+      {item.bullets.map((b) => (
+        <li>{typeof b === 'string' ? b : <a href={b.href} target="_blank" rel="noopener">{b.text} ↗<span class="sr-only"> (opens in a new tab)</span></a>}</li>
+      ))}
+    </ul>
+  )}
 
   <div class="card__actions">
     {isReal(item.links.play) && <AsciiButton label="Play" href={item.links.play} external aria-label={`Play ${item.title}`} />}

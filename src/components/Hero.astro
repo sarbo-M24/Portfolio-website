@@ -1,7 +1,7 @@
 ---
 import AsciiName from './AsciiName.astro';
 import AsciiButton from './AsciiButton.astro';
-import DungeonMap from './DungeonMap.astro';
+import DonutWindow from './DonutWindow.astro';
 import { getProfile, isReal } from '../lib/data';
 
 const p = await getProfile();
@@ -16,7 +16,7 @@ const email = isReal(p.links.email) ? `mailto:${p.links.email}` : undefined;
     <div class="hero__split">
     <div class="hero__info">
     <p class="hero__role glyph-2x">{p.roleLine}</p>
-    <p class="hero__pitch">{p.pitch}</p>
+    {p.pitch && <p class="hero__pitch">{p.pitch}</p>}
 
     <ul class="hero__proof upper" role="list" aria-label="Highlights">
       {
@@ -30,17 +30,20 @@ const email = isReal(p.links.email) ? `mailto:${p.links.email}` : undefined;
     </ul>
 
     <nav class="hero__ctas" aria-label="Contact and links">
-      <AsciiButton label="Resume.pdf" href={isReal(p.links.resume) ? p.links.resume : undefined} />
-      <AsciiButton label="Email" href={email} />
-      <AsciiButton label="Itch" href={isReal(p.links.itch) ? p.links.itch : undefined} external />
-      <AsciiButton label="LinkedIn" href={isReal(p.links.linkedin) ? p.links.linkedin : undefined} external />
+      <AsciiButton size="lg" icon="resume" label="Resume.pdf" href={isReal(p.links.resume) ? p.links.resume : undefined} />
+      <AsciiButton size="lg" icon="email" label="Email" href={email} />
+      <AsciiButton size="lg" icon="itch" label="Itch" href={isReal(p.links.itch) ? p.links.itch : undefined} external />
+      <AsciiButton size="lg" icon="linkedin" label="LinkedIn" href={isReal(p.links.linkedin) ? p.links.linkedin : undefined} external />
     </nav>
 
     <p class="hero__avail">
-      <span class="hero__dot" aria-hidden="true">●&nbsp;</span>{p.availability}
+      <svg class="hero__pin" aria-hidden="true" viewBox="0 0 10 12" width="10" height="12" shape-rendering="crispEdges">
+        <!-- 10x12 pixel-art map pin (teardrop with a round hole), 1px per pixel -->
+        <path fill="currentColor" d="M3 0h4v1H3zM1 1h8v1H1zM0 2h10v1H0zM0 3h4v1H0zM6 3h4v1H6zM0 4h3v1H0zM7 4h3v1H7zM0 5h4v1H0zM6 5h4v1H6zM0 6h10v1H0zM1 7h8v1H1zM2 8h6v1H2zM3 9h4v1H3zM4 10h2v2H4z" />
+      </svg>{p.availability}
     </p>
     </div>
-    <DungeonMap class="hero__map" />
+    <DonutWindow class="hero__map" />
     </div>
   </div>
 
@@ -52,7 +55,8 @@ const email = isReal(p.links.email) ? `mailto:${p.links.email}` : undefined;
 
 <style>
   .hero {
-    min-height: calc(100svh - 4rem);
+    /* not a full screen: the top of the work section peeks in to invite the scroll */
+    min-height: calc(85svh - 4rem);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -69,10 +73,21 @@ const email = isReal(p.links.email) ? `mailto:${p.links.email}` : undefined;
     gap: var(--y1) var(--x4);
     align-items: start;
   }
+  .hero :global(.hero__map) {
+    align-self: end;
+  }
+  /* The info column stretches to the donut's height; the buttons + availability line are
+     pushed to the bottom (same gap between them), so the availability line sits level
+     with the donut's caption line. */
   .hero__info {
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: var(--y1);
     min-width: 0;
+    align-self: stretch;
+  }
+  .hero__ctas {
+    margin-top: auto;
   }
   @media (max-width: 71.99rem) {
     .hero__split {
@@ -110,10 +125,15 @@ const email = isReal(p.links.email) ? `mailto:${p.links.email}` : undefined;
   .hero__ctas {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 var(--x2);
+    gap: var(--y-half) var(--x2); /* row gap only shows when the 2x buttons wrap (phones) */
   }
   .hero__avail {
     font-size: var(--fs-small);
+  }
+  .hero__pin {
+    display: inline-block;
+    vertical-align: -1px; /* optical centre on the text, the tip dips just below the baseline */
+    margin-right: 1ch;
   }
   .hero__cue {
     align-self: center;

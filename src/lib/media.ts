@@ -7,12 +7,16 @@ export interface ImageAsset {
   src: string;
   width: number;
   height: number;
+  /** full-color WebP, for slots that opt out of the 1-bit dither */
+  color?: { src: string; width: number; height: number };
 }
 export interface VideoAsset {
   kind: 'video';
   webm: string;
   mp4: string;
   poster: string;
+  /** full-color poster frame (WebP) */
+  colorPoster: string;
   width: number;
   height: number;
 }
